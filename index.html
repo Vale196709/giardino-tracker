@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="6.9" data-date="2026-11-28">
+<meta name="app-version" content="7.0" data-date="2026-11-28">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Giardino di Quintilina</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
@@ -1343,6 +1343,24 @@ body.dark .rec-btn:not(.on){background:#2f6a48}
 .auth-intro i{font-size:26px;color:var(--salvia-ink);flex-shrink:0;margin-top:2px}
 .auth-err{color:#c0392b;font-size:13px;min-height:1.2em;margin:-.3rem 0 .6rem}
 body.dark .auth-err{color:#ff8a80}
+/* ── Pulizia grafica v7.0 ── */
+.tag-verde{background:#e2f0df;color:#2f6a2b}  .tag-blu{background:#e3ebfb;color:#2950a8}
+.tag-giallo{background:#fbf1cf;color:#7a5a0c} .tag-viola{background:#efe6fa;color:#6c3aa8}
+.tag-rosso{background:#fbe3e3;color:#b52a2a} .tag-neutro{background:var(--surf2);color:var(--muted);border:1px solid var(--border)}
+body.dark .tag-verde{background:rgba(143,191,138,.18);color:#b9dcb4} body.dark .tag-blu{background:rgba(110,150,255,.18);color:#b3c7ff}
+body.dark .tag-giallo{background:rgba(240,200,80,.16);color:#f0d68a} body.dark .tag-viola{background:rgba(180,140,255,.18);color:#d4bfff}
+body.dark .tag-rosso{background:rgba(255,110,110,.16);color:#ffb0b0}
+.diag-box,body.dark .diag-box{background:var(--surf);border:1px solid var(--border);box-shadow:var(--shadow);border-top:3px solid #d14451}
+.diag-title{font-size:15px;font-weight:700;color:#b52a2a} body.dark .diag-title{color:#ff9d9d}
+.racconto-card{padding:1.25rem;border-top:3px solid #c9a24b}
+.racconto-title{font-size:16px;font-weight:700;color:#8a6116} body.dark .racconto-title{color:#e8c77d}
+.racconto-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.racconto-testo{font-size:14px;color:var(--text);line-height:1.8;font-style:italic;min-height:60px;margin-bottom:1rem}
+.section-header{gap:10px}
+.section-header .btn{width:auto;flex-shrink:0}
+.section-header .section-title{min-width:0}
+.settings-avatar{background:linear-gradient(135deg,var(--bosco),var(--g6))}
+body.dark .settings-avatar{background:linear-gradient(135deg,#24503a,#2f6a48)}
 /* ── Testi verdi scritti nel codice: usano il verde del tema ── */
 [style*="color:var(--g7)"],[style*="color:var(--g8)"],[style*="color:#16a34a"],[style*="color:#155a2e"],[style*="color:#1a7a3e"]{color:var(--gtxt)!important}
 [style*="background:var(--g7)"],[style*="background:#1a7a3e"],[style*="background:#155a2e"]{background:var(--bosco)!important}
@@ -1574,7 +1592,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem">
           <span style="font-size:24px">🔬</span>
           <div>
-            <div style="font-size:14px;font-weight:700;color:#c92828">Diagnosi malattie e parassiti</div>
+            <div class="diag-title">Diagnosi malattie e parassiti</div>
             <div style="font-size:12px;color:var(--muted)">Seleziona sintomi, carica una foto o descrivi il problema — anche solo uno dei tre è sufficiente</div>
           </div>
         </div>
@@ -1855,13 +1873,13 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
         <div id="speseList"></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:.5rem;flex-wrap:wrap">
-        <button class="btn" style="flex:1;background:var(--g1);color:var(--g8);border:1.5px solid var(--g2);min-width:120px" onclick="exportPDF()">
+        <button class="btn btn-secondary" style="flex:1;min-width:100px" onclick="exportPDF()">
           <i class="ti ti-file-type-pdf"></i> PDF
         </button>
-        <button class="btn" style="flex:1;background:#e8f5e9;color:#2e7d32;border:1.5px solid #a5d6a7;min-width:120px" onclick="exportExcel()">
+        <button class="btn btn-secondary" style="flex:1;min-width:100px" onclick="exportExcel()">
           <i class="ti ti-file-spreadsheet"></i> Excel
         </button>
-        <button class="btn" style="flex:1;background:var(--b1);color:var(--b6);border:1.5px solid #bfdbfe;min-width:120px" onclick="importStorico()">
+        <button class="btn btn-secondary" style="flex:1;min-width:100px" onclick="importStorico()">
           <i class="ti ti-cloud-download"></i> Importa
         </button>
       </div>
@@ -2121,18 +2139,18 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
 
     <!-- RACCONTA IL GIARDINO -->
     <div id="panelRacconto" class="tab-panel">
-      <div class="card" style="background:linear-gradient(135deg,#fdf4e7,#fef9f0);border-color:#f0dfc0;padding:1.25rem">
+      <div class="card racconto-card">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">
           <span style="font-size:28px">🎙️</span>
           <div>
-            <div style="font-size:16px;font-weight:700;color:#9a6b1f;font-family:var(--font)">Racconta il tuo giardino</div>
-            <div style="font-size:12px;color:#b5832a;margin-top:2px">Un racconto poetico degli ultimi 14 giorni</div>
+            <div class="racconto-title">Racconta il tuo giardino</div>
+            <div class="racconto-sub">Un racconto poetico degli ultimi 14 giorni</div>
           </div>
         </div>
-        <div id="raccontoContentPage" style="font-size:13px;color:#5a4520;line-height:1.8;font-style:italic;min-height:60px;margin-bottom:1rem">
+        <div id="raccontoContentPage" class="racconto-testo">
           Tocca il pulsante per ricevere un breve racconto narrativo di cosa è successo nel tuo giardino di recente.
         </div>
-        <button class="btn" onclick="generaRaccontoPagina()" id="raccontoBtnPage" style="width:100%;background:#9a6b1f;color:#fff;border:none">
+        <button class="btn btn-primary" onclick="generaRaccontoPagina()" id="raccontoBtnPage">
           <i class="ti ti-feather"></i> Genera racconto
         </button>
       </div>
@@ -2528,11 +2546,11 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
       <label class="form-label">Etichette (separate da virgola)</label>
       <input type="text" class="form-control" id="npTags" placeholder="Es: biologico, in vaso, nuovo impianto">
       <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">
-        <span class="tag-pill" style="background:#fee2e2;color:#c92828" onclick="addTag('urgente')">+ urgente</span>
-        <span class="tag-pill" style="background:#dcfce7;color:#16a34a" onclick="addTag('biologico')">+ biologico</span>
-        <span class="tag-pill" style="background:#dbeafe;color:#1d4ed8" onclick="addTag('in vaso')">+ in vaso</span>
-        <span class="tag-pill" style="background:#fef9c3;color:#854d0e" onclick="addTag('nuovo')">+ nuovo</span>
-        <span class="tag-pill" style="background:#f3e8ff;color:#7e22ce" onclick="addTag('ornamentale')">+ ornamentale</span>
+        <span class="tag-pill tag-rosso" onclick="addTag('urgente')">+ urgente</span>
+        <span class="tag-pill tag-verde" onclick="addTag('biologico')">+ biologico</span>
+        <span class="tag-pill tag-blu" onclick="addTag('in vaso')">+ in vaso</span>
+        <span class="tag-pill tag-giallo" onclick="addTag('nuovo')">+ nuovo</span>
+        <span class="tag-pill tag-viola" onclick="addTag('ornamentale')">+ ornamentale</span>
       </div>
     </div>
     <div class="btn-row">
@@ -8879,6 +8897,11 @@ window.testWhatsApp = async function() {
 })();
 
 const APP_CHANGELOG = [
+  {v:'7.0', data:'2026-11-28', titolo:'Rifinitura grafica', novita:[
+    '🎨 Diagnosi, Racconta il giardino e Spese allineati al nuovo stile, anche in tema scuro',
+    '🏷️ Etichette delle piante (biologico, in vaso, nuovo...) leggibili anche in tema scuro',
+    '🧹 Sistemati titolo e pulsante del Registro spese che si sovrapponevano e il messaggio del meteo in Home',
+  ]},
   {v:'6.9', data:'2026-11-28', titolo:'App più leggera', novita:[
     '🗑️ Corretto: il pulsante "Elimina foto" nel visore delle foto non faceva nulla',
     '🪶 Foto delle piante, foto del cantiere e documenti non vengono più scaricati tutti all\'avvio: si vede una miniatura e il file intero arriva quando lo apri',
@@ -9971,8 +9994,8 @@ function renderPiante() {
     const wiki = fotoWikiDi(p);
     const img = fotoMia ? anteprima(fotoMia) : (wiki && wiki.url) || '';
     const ringCol = c.score === null ? 'var(--border)' : c.score >= 80 ? '#16a34a' : c.score >= 50 ? '#f59e0b' : '#dc2626';
-    const tagColors = {'urgente':'#fee2e2,#c92828','biologico':'#dcfce7,#16a34a','in vaso':'#dbeafe,#1d4ed8','nuovo':'#fef9c3,#854d0e','ornamentale':'#f3e8ff,#7e22ce'};
-    const tagsHtml = (p.tags||[]).slice(0,3).map(t => { const [bg,col] = (tagColors[t]||'#f1f5f9,#64748b').split(','); return `<span class="tag-pill" style="background:${bg};color:${col}">${escH(t)}</span>`; }).join('');
+    const tagClassi = {'urgente':'rosso','biologico':'verde','in vaso':'blu','nuovo':'giallo','ornamentale':'viola'};
+    const tagsHtml = (p.tags||[]).slice(0,3).map(t => `<span class="tag-pill tag-${tagClassi[t]||'neutro'}">${escH(t)}</span>`).join('');
     return `<div class="pc2" onclick="openEditPianta('${p.id}')">
       <div class="pc2-cover" style="background:linear-gradient(135deg,${c1},${c2})">
         <div class="pc2-emoji">${emoji}</div>
@@ -11886,7 +11909,7 @@ async function renderMeteoSettimana() {
   if (!el) return;
   let m;
   try { m = await leggiMeteoSettimana(); }
-  catch(e) { el.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:.5rem 0">Previsioni non disponibili ${navigator.onLine ? 'al momento' : 'offline'}.</div>`; return; }
+  catch(e) { el.innerHTML = `<div style="grid-column:1/-1;font-size:13px;color:var(--muted);padding:.5rem 0">Previsioni non disponibili ${navigator.onLine ? 'al momento' : 'offline'}.</div>`; return; }
   const oggi = isoLocale();
   const tMin = Math.min(...m.giorni.map(g => g.min)), tMax = Math.max(...m.giorni.map(g => g.max)), span = Math.max(1, tMax - tMin);
   el.innerHTML = m.giorni.map((g, i) => {
