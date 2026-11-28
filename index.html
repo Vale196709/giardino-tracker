@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="6.8" data-date="2026-11-28">
+<meta name="app-version" content="6.9" data-date="2026-11-28">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Giardino di Quintilina</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
@@ -2378,6 +2378,11 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
             <a class="btn btn-secondary" style="flex:1;text-decoration:none" href="./specifiche-giardino-quintilina.pdf" download target="_blank"><i class="ti ti-file-type-pdf"></i> Specifiche</a>
           </div>
         </div>
+        <div class="card admin-only">
+          <div class="card-title"><i class="ti ti-feather"></i> Alleggerisci foto e documenti</div>
+          <div id="alleggTesto" style="font-size:13px;color:var(--muted);line-height:1.5">—</div>
+          <div class="btn-row"><button class="btn btn-primary" id="alleggBtn" style="flex:1" onclick="alleggerisciFile()"><i class="ti ti-feather"></i> Converti ora</button></div>
+        </div>
       </div>
 
       <div class="settings-section">
@@ -3040,7 +3045,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, setDoc,
-  onSnapshot, enableIndexedDbPersistence, getDoc
+  onSnapshot, enableIndexedDbPersistence, getDoc, deleteField
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 // ── STATE ──────────────────────────────────────────────
@@ -3195,7 +3200,7 @@ window.switchTab = function(name) {
   if (name==='Enciclopedia') initEnciclopedia();
   if (name==='Diagnosi') initDiagnosi();
   if (name==='Racconto') initRaccontoPagina();
-  if (name==='Impostazioni') initImpostazioni();
+  if (name==='Impostazioni') { initImpostazioni(); aggiornaBoxAlleggerisci(); }
   aggiornaTitoloPagina(name);
 };
 
@@ -4257,7 +4262,7 @@ function aggiornaSyncBadge() {
   badge.style.display = (inSync && navigator.onLine) ? 'inline-flex' : 'none';
 }
 let lightboxDeleteFn = null;
-function lightboxDelete() { if (lightboxDeleteFn) lightboxDeleteFn(); }
+window.lightboxDelete = function() { if (lightboxDeleteFn) lightboxDeleteFn(); };
 
 async function initCantiere() {
   if (!db) return;
@@ -4670,7 +4675,7 @@ function renderCantierePanoramica() {
         <div style="flex:1;min-width:0"><div class="cant-ult-txt">${escH(d.testo || '📷 Foto')}</div>
         <div class="cant-ult-meta">${quando}${f ? ' · 🏗️ ' + escH(f.nome) : ''}${d.autore ? ' · ' + escH(d.autore) : ''}</div></div></div>`;
     }).join('') : '<div style="font-size:13px;color:var(--muted)">Ancora nessuna nota o aggiornamento.</div>')
-    + (foto.length ? `<div class="cant-strip">${foto.map(x => `<img src="${x.foto}" loading="lazy" onclick="openCantiereLightbox('${x.id}')">`).join('')}</div>` : '');
+    + (foto.length ? `<div class="cant-strip">${foto.map(x => `<img src="${anteprima(x)}" loading="lazy" onclick="openCantiereLightbox('${x.id}')">`).join('')}</div>` : '');
   }
 }
 
@@ -5526,8 +5531,8 @@ window.uploadCantiereFoto = function(input) {
       const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
       const rec = {data: new Date().toISOString(), foto: dataUrl, didascalia:'', fase_id:'', utente: currentUser};
       try {
-        const ref = await addDoc(collection(db,'cantiere_foto'), rec);
-        cantiereFoto.unshift({id:ref.id, ...rec});
+        const nuovo = await salvaConFileSeparato('cantiere_foto', rec);
+        if (!cantiereFoto.some(x => x.id === nuovo.id)) cantiereFoto.unshift(nuovo);
         renderCantiereFotoGrid();
         addLog('add','📸','Aggiunta foto cantiere', currentUser);
         showToast('✅ Foto aggiunta');
@@ -5548,7 +5553,7 @@ function renderCantiereFotoGrid() {
   const sorted = [...cantiereFoto].sort((a,b) => new Date(b.data)-new Date(a.data));
   el.innerHTML = sorted.map(f => `
     <div class="cantiere-foto-item" onclick="openCantiereLightbox('${f.id}')">
-      <img src="${f.foto}" loading="lazy">
+      <img src="${anteprima(f)}" loading="lazy">
       <div class="cantiere-foto-date">${new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</div>
     </div>`).join('');
 }
@@ -5783,6 +5788,136 @@ window.esportaInterventiExcel = async function() {
 // GALLERIA FOTO PER PIANTA
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
+// FILE SEPARATI (v6.9): foto e documenti fuori dalle schede
+// La scheda (es. piante_foto/abc) tiene solo i dati leggeri e una miniatura ("mini", ~20 KB);
+// il file intero sta in <collezione>_dati/abc e si scarica solo quando lo apri.
+// Così all'avvio l'app non scarica più tutte le foto e i PDF.
+// ══════════════════════════════════════════
+const FILE_SEPARATI = {piante_foto: 'foto', cantiere_foto: 'foto', cantiere_documenti: 'contenuto'};
+const _fileCache = {};
+
+function creaMiniatura(dataUrl, lato = 420, qualita = 0.62) {
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      const k = Math.min(1, lato / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      ok(c.toDataURL('image/jpeg', qualita));
+    };
+    img.onerror = () => ok('');
+    img.src = dataUrl;
+  });
+}
+
+// Salva un record nuovo: prima il file, poi la scheda leggera che lo indica
+async function salvaConFileSeparato(coll, rec) {
+  const campo = FILE_SEPARATI[coll];
+  const ref = doc(collection(db, coll));
+  const file = rec[campo];
+  await setDoc(doc(db, coll + '_dati', ref.id), {[campo]: file});
+  const meta = {...rec, separato: true};
+  delete meta[campo];
+  if (campo === 'foto') meta.mini = await creaMiniatura(file);
+  await setDoc(ref, meta);
+  _fileCache[coll + '/' + ref.id] = file;
+  return {id: ref.id, ...meta};
+}
+
+// Restituisce il file intero (dalla scheda se è ancora nel formato vecchio, altrimenti lo scarica)
+async function fileIntero(coll, rec) {
+  const campo = FILE_SEPARATI[coll];
+  if (rec[campo]) return rec[campo];
+  const k = coll + '/' + rec.id;
+  if (_fileCache[k]) return _fileCache[k];
+  const snap = await getDoc(doc(db, coll + '_dati', rec.id));
+  if (!snap.exists()) throw new Error('file non trovato');
+  return (_fileCache[k] = snap.data()[campo]);
+}
+const anteprima = f => f.mini || f.foto || '';
+
+async function eliminaConFileSeparato(coll, id) {
+  await deleteDoc(doc(db, coll, id));
+  try { await deleteDoc(doc(db, coll + '_dati', id)); } catch(e) {}
+  delete _fileCache[coll + '/' + id];
+}
+
+// Mostra subito la miniatura nel visore, poi la sostituisce con la foto intera
+async function mostraFotoNelVisore(coll, f) {
+  const img = document.getElementById('lightboxImg');
+  img.src = anteprima(f);
+  if (f.foto) return;
+  try {
+    const full = await fileIntero(coll, f);
+    if (lightboxFotoId === f.id) img.src = full;
+  } catch(e) { showToast('❌ Foto intera non disponibile: ' + e.message); }
+}
+
+// Apre o scarica un documento del cantiere
+window.apriDocumentoFase = async function(id) {
+  const d = cantiereDocumenti.find(x => x.id === id); if (!d) return;
+  try {
+    if (!d.contenuto) showToast('⏳ Scarico "' + d.nome + '"...');
+    const dataUrl = await fileIntero('cantiere_documenti', d);
+    const blob = await (await fetch(dataUrl)).blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = d.nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch(e) { showToast('❌ Impossibile aprire il documento: ' + e.message); }
+};
+
+// ── Conversione dei file già caricati (una volta, dall'admin) ──
+function contaDaAlleggerire() {
+  return pianteFoto.filter(f => f.foto).length + cantiereFoto.filter(f => f.foto).length + cantiereDocumenti.filter(d => d.contenuto).length;
+}
+window.aggiornaBoxAlleggerisci = function() {
+  const n = contaDaAlleggerire();
+  const t = document.getElementById('alleggTesto'), b = document.getElementById('alleggBtn');
+  if (!t || !b) return;
+  t.textContent = n ? n + ' tra foto e documenti sono ancora nel formato vecchio e vengono scaricati a ogni avvio.' : '✅ Tutte le foto e i documenti sono già nel formato leggero.';
+  b.style.display = n ? '' : 'none';
+};
+
+window.alleggerisciFile = async function() {
+  const elenco = [
+    ...pianteFoto.filter(f => f.foto).map(r => ['piante_foto', r]),
+    ...cantiereFoto.filter(f => f.foto).map(r => ['cantiere_foto', r]),
+    ...cantiereDocumenti.filter(d => d.contenuto).map(r => ['cantiere_documenti', r]),
+  ];
+  if (!elenco.length) return aggiornaBoxAlleggerisci();
+  if (!navigator.onLine) { showToast('Serve la connessione a internet'); return; }
+  if (!confirm('Converto ' + elenco.length + ' file nel formato leggero. Non si perde nulla: ogni file viene prima copiato e controllato, poi tolto dalla scheda. Procedo?')) return;
+  const t = document.getElementById('alleggTesto'), b = document.getElementById('alleggBtn');
+  b.disabled = true;
+  let fatti = 0, errori = 0;
+  for (const [coll, r] of elenco) {
+    const campo = FILE_SEPARATI[coll];
+    try {
+      const file = r[campo];
+      const rifDati = doc(db, coll + '_dati', r.id);
+      await setDoc(rifDati, {[campo]: file});
+      const verifica = await getDoc(rifDati);                       // controllo che la copia sia identica
+      if (!verifica.exists() || verifica.data()[campo] !== file) throw new Error('copia non verificata');
+      const upd = {[campo]: deleteField(), separato: true};
+      if (campo === 'foto') upd.mini = await creaMiniatura(file);
+      await updateDoc(doc(db, coll, r.id), upd);
+      _fileCache[coll + '/' + r.id] = file;
+      delete r[campo]; r.separato = true; if (upd.mini) r.mini = upd.mini;
+      fatti++;
+    } catch(e) { errori++; console.warn('Alleggerimento ' + coll + '/' + r.id + ':', e); }
+    t.textContent = '⏳ ' + (fatti + errori) + ' di ' + elenco.length + '…';
+  }
+  b.disabled = false;
+  addLog('edit','🪶','Convertiti ' + fatti + ' file nel formato leggero', currentUser);
+  showToast(errori ? '⚠️ Convertiti ' + fatti + ', ' + errori + ' da riprovare' : '✅ Convertiti ' + fatti + ' file');
+  aggiornaBoxAlleggerisci();
+  renderPiante();
+};
+
+// ══════════════════════════════════════════
 // FOTO E NOTE VOCALI PER PIANTA (v6.7)
 // Foto: collezione piante_foto (come prima, ora anche più foto insieme e didascalia).
 // Note vocali: piante_audio contiene solo i dati leggeri (data, autore, durata, trascrizione),
@@ -5842,9 +5977,8 @@ window.uploadPlantFoto = async function(input) {
   for (const file of files) {
     try {
       const foto = await comprimiFoto(file, 900, 0.72);
-      const rec = {pianta_id: piantaId, foto, data: new Date().toISOString(), autore: currentUser, didascalia};
-      const ref = await addDoc(collection(db,'piante_foto'), rec);
-      if (!pianteFoto.some(x => x.id === ref.id)) pianteFoto.unshift({id: ref.id, ...rec});
+      const nuovo = await salvaConFileSeparato('piante_foto', {pianta_id: piantaId, foto, data: new Date().toISOString(), autore: currentUser, didascalia});
+      if (!pianteFoto.some(x => x.id === nuovo.id)) pianteFoto.unshift(nuovo);
       fatte++;
     } catch(err) {
       showToast('❌ Foto non salvata: ' + err.message);
@@ -5866,7 +6000,7 @@ function renderGalleriaPiantaGrid() {
   if (!foto.length) { el.innerHTML = '<div class="empty-state" style="padding:1.5rem"><i class="ti ti-camera"></i><p>Nessuna foto ancora per questa pianta.</p></div>'; return; }
   el.innerHTML = foto.map(f => `
     <div class="cantiere-foto-item" onclick="apriPlantFotoLightbox('${f.id}')">
-      <img src="${f.foto}" loading="lazy" alt="${escH(f.didascalia || '')}">
+      <img src="${anteprima(f)}" loading="lazy" alt="${escH(f.didascalia || '')}">
       <div class="cantiere-foto-date">${new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</div>
     </div>`).join('');
 }
@@ -5875,7 +6009,7 @@ window.apriPlantFotoLightbox = function(id) {
   const f = pianteFoto.find(x => x.id === id); if (!f) return;
   lightboxFotoId = id;
   lightboxDeleteFn = deletePlantFoto;
-  document.getElementById('lightboxImg').src = f.foto;
+  mostraFotoNelVisore('piante_foto', f);
   document.getElementById('lightboxDate').textContent = new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) + (f.autore ? ' · ' + f.autore : '');
   document.getElementById('lightboxCaption').textContent = f.didascalia || '';
   document.getElementById('lightboxDeleteBtn').style.display = puoEliminareMedia(f.autore) ? 'inline-flex' : 'none';
@@ -5885,7 +6019,7 @@ window.apriPlantFotoLightbox = function(id) {
 async function deletePlantFoto() {
   if (!lightboxFotoId) return;
   if (!confirm('Eliminare questa foto?')) return;
-  await deleteDoc(doc(db,'piante_foto',lightboxFotoId));
+  await eliminaConFileSeparato('piante_foto', lightboxFotoId);
   pianteFoto = pianteFoto.filter(x => x.id !== lightboxFotoId);
   closeCantiereLightbox();
   renderGalleriaPiantaGrid();
@@ -6085,7 +6219,7 @@ window.openCantiereLightbox = function(id) {
   const f = cantiereFoto.find(x => x.id === id); if (!f) return;
   lightboxFotoId = id;
   lightboxDeleteFn = deleteCantiereFoto;
-  document.getElementById('lightboxImg').src = f.foto;
+  mostraFotoNelVisore('cantiere_foto', f);
   document.getElementById('lightboxDate').textContent = new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
   document.getElementById('lightboxCaption').textContent = f.didascalia || '';
   document.getElementById('lightboxDeleteBtn').style.display = currentRole === 'admin' ? 'inline-flex' : 'none';
@@ -6100,7 +6234,7 @@ window.closeCantiereLightbox = function() {
 window.deleteCantiereFoto = async function() {
   if (!lightboxFotoId) return;
   if (!confirm('Eliminare questa foto?')) return;
-  await deleteDoc(doc(db,'cantiere_foto',lightboxFotoId));
+  await eliminaConFileSeparato('cantiere_foto', lightboxFotoId);
   cantiereFoto = cantiereFoto.filter(x => x.id !== lightboxFotoId);
   closeCantiereLightbox();
   renderCantiereFotoGrid();
@@ -6533,7 +6667,7 @@ function renderDocumentiFaseList() {
         <div class="doc-item-meta">${fmtBytes(d.dimensione)} · ${new Date(d.data).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})} · ${d.utente||'—'}</div>
       </div>
       <div class="doc-item-actions">
-        <a href="${d.contenuto}" download="${d.nome}" title="Apri/scarica"><i class="ti ti-download"></i></a>
+        <a href="#" onclick="event.preventDefault();apriDocumentoFase('${d.id}')" title="Apri/scarica"><i class="ti ti-download"></i></a>
         ${currentRole==='admin' ? `<button class="doc-del" onclick="deleteDocumentoFase('${d.id}')" title="Elimina"><i class="ti ti-trash"></i></button>` : ''}
       </div>
     </div>`).join('');
@@ -6560,8 +6694,8 @@ window.uploadDocumentoFase = async function(input) {
         data: new Date().toISOString(),
         utente: currentUser
       };
-      const ref = await addDoc(collection(db,'cantiere_documenti'), rec);
-      cantiereDocumenti.unshift({id:ref.id, ...rec});
+      const nuovo = await salvaConFileSeparato('cantiere_documenti', rec);
+      if (!cantiereDocumenti.some(x => x.id === nuovo.id)) cantiereDocumenti.unshift(nuovo);
       renderDocumentiFaseList();
       renderCantiereFasi();
       renderCantiereGantt();
@@ -6585,7 +6719,7 @@ window.deleteDocumentoFase = async function(id) {
   const d = cantiereDocumenti.find(x => x.id === id); if (!d) return;
   if (!confirm('Eliminare il documento "' + d.nome + '"?')) return;
   try {
-    await deleteDoc(doc(db,'cantiere_documenti',id));
+    await eliminaConFileSeparato('cantiere_documenti', id);
     cantiereDocumenti = cantiereDocumenti.filter(x => x.id !== id);
     renderDocumentiFaseList();
     renderCantiereFasi();
@@ -7630,7 +7764,7 @@ window.dashFatta = async function(id) {
   if (currentTab === 'Dashboard') initDashboard();
 };
 
-async function costruisciBackupObject() {
+async function costruisciBackupObject(perDownload) {
   let mappaData = {};
   try {
     const snap = await getDocs(collection(db,'mappa'));
@@ -7640,7 +7774,7 @@ async function costruisciBackupObject() {
   let logData = [];
   try { logData = JSON.parse(localStorage.getItem('giardinoLog') || '[]'); } catch(e) {}
 
-  return {
+  const backup = {
     app: 'Giardino di Quintilina',
     versione: window.APP_VERSION,
     dataEsportazione: new Date().toISOString(),
@@ -7648,13 +7782,28 @@ async function costruisciBackupObject() {
     dati: { piante, attivita, spese, bacheca: note, rubrica, cantiereFasi, cantiereFoto, cantiereDocumenti, cantiereChecklist, cantiereDiario, cantiereNC, cantiereMateriali, cantiereAvanzamenti, pianteFoto, pianteInterventi, pianteAudio, mappa: mappaData, log: logData },
     conteggi: { piante: piante.length, attivita: attivita.length, spese: spese.length, note: note.length, contatti: rubrica.length, fasiCantiere: cantiereFasi.length, fotoCantiere: cantiereFoto.length }
   };
+  if (perDownload) {
+    // Il file scaricato contiene anche foto e documenti interi, anche quelli nel formato leggero
+    backup.fileSeparati = {};
+    for (const coll of Object.keys(FILE_SEPARATI)) {
+      try {
+        const snap = await getDocs(collection(db, coll + '_dati'));
+        backup.fileSeparati[coll] = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+      } catch(e) { console.warn('Backup ' + coll + '_dati:', e); }
+    }
+  } else {
+    // Backup automatico su Firestore: solo testi e numeri (le foto lo facevano superare il limite di 1 MB)
+    const leggero = v => Array.isArray(v) ? v.map(r => { const { foto, mini, contenuto, logo, ...resto } = r || {}; return resto; }) : v;
+    for (const k of Object.keys(backup.dati)) backup.dati[k] = leggero(backup.dati[k]);
+  }
+  return backup;
 }
 
 window.esportaBackupCompleto = async function() {
   showToast('⏳ Preparazione backup...');
   try {
-    const backup = await costruisciBackupObject();
-    const json = JSON.stringify(backup, null, 2);
+    const backup = await costruisciBackupObject(true);
+    const json = JSON.stringify(backup);
     const blob = new Blob([json], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -8730,6 +8879,12 @@ window.testWhatsApp = async function() {
 })();
 
 const APP_CHANGELOG = [
+  {v:'6.9', data:'2026-11-28', titolo:'App più leggera', novita:[
+    '🗑️ Corretto: il pulsante "Elimina foto" nel visore delle foto non faceva nulla',
+    '🪶 Foto delle piante, foto del cantiere e documenti non vengono più scaricati tutti all\'avvio: si vede una miniatura e il file intero arriva quando lo apri',
+    '⚙️ In Impostazioni → Dati e backup c\'è "Alleggerisci foto e documenti" per convertire i file già caricati',
+    '💾 Il backup automatico settimanale torna a funzionare (prima le foto lo rendevano troppo grande); il backup scaricato contiene tutti i file',
+  ]},
   {v:'6.8', data:'2026-11-28', titolo:'Dati protetti', novita:[
     '🔐 Ogni telefono si collega una volta con email e password: da ora il database risponde solo a Valentino e Antonella',
     '🔢 Dopo il collegamento si entra con nome e PIN come sempre',
@@ -9814,7 +9969,7 @@ function renderPiante() {
     const fotoMia = fotoMie[0];
     const nAudio = pianteAudio.filter(a => a.pianta_id === p.id).length;
     const wiki = fotoWikiDi(p);
-    const img = fotoMia ? fotoMia.foto : (wiki && wiki.url) || '';
+    const img = fotoMia ? anteprima(fotoMia) : (wiki && wiki.url) || '';
     const ringCol = c.score === null ? 'var(--border)' : c.score >= 80 ? '#16a34a' : c.score >= 50 ? '#f59e0b' : '#dc2626';
     const tagColors = {'urgente':'#fee2e2,#c92828','biologico':'#dcfce7,#16a34a','in vaso':'#dbeafe,#1d4ed8','nuovo':'#fef9c3,#854d0e','ornamentale':'#f3e8ff,#7e22ce'};
     const tagsHtml = (p.tags||[]).slice(0,3).map(t => { const [bg,col] = (tagColors[t]||'#f1f5f9,#64748b').split(','); return `<span class="tag-pill" style="background:${bg};color:${col}">${escH(t)}</span>`; }).join('');
