@@ -2,10 +2,10 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="7.0" data-date="2026-11-28">
+<meta name="app-version" content="7.2" data-date="2026-11-28">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Giardino di Quintilina</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Quintilina">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.4.0/dist/tabler-icons.min.css">
 <style>
 :root {
@@ -1361,6 +1361,25 @@ body.dark .tag-rosso{background:rgba(255,110,110,.16);color:#ffb0b0}
 .section-header .section-title{min-width:0}
 .settings-avatar{background:linear-gradient(135deg,var(--bosco),var(--g6))}
 body.dark .settings-avatar{background:linear-gradient(135deg,#24503a,#2f6a48)}
+/* ── Diario della pianta ── */
+.dp-mese{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:1rem 0 .4rem}
+.dp-mese:first-child{margin-top:0}
+.dp-voce{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--border)}
+.dp-mese + .dp-voce{border-top:none}
+.dp-ic{width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--salvia-soft);display:flex;align-items:center;justify-content:center;font-size:19px}
+.dp-foto{width:40px;height:40px;flex-shrink:0;border-radius:10px;object-fit:cover;background:var(--surf2)}
+.dp-body{flex:1;min-width:0}
+.dp-tit{font-size:14px;font-weight:600}
+.dp-testo{font-size:13px;line-height:1.45;margin-top:2px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.dp-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.dp-prossima .dp-ic{background:var(--a0,#fdf3dc)}
+.pm-tabs{overflow-x:auto;scrollbar-width:none}
+.pm-tabs .pill{flex-shrink:0}
+/* ── Menu personalizzabile ── */
+.menu-nascosta{display:none!important}
+.menu-card summary::-webkit-details-marker{display:none}
+.menu-card[open] summary .ti-chevron-down{transform:rotate(180deg)}
+.menu-row{padding:10px 0;border-top:1px solid var(--border);font-size:14px;cursor:pointer}
 /* ── Testi verdi scritti nel codice: usano il verde del tema ── */
 [style*="color:var(--g7)"],[style*="color:var(--g8)"],[style*="color:#16a34a"],[style*="color:#155a2e"],[style*="color:#1a7a3e"]{color:var(--gtxt)!important}
 [style*="background:var(--g7)"],[style*="background:#1a7a3e"],[style*="background:#155a2e"]{background:var(--bosco)!important}
@@ -2219,6 +2238,13 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
             <button class="btn btn-sm btn-secondary" onclick="scollegaDispositivo()" style="width:auto;flex-shrink:0"><i class="ti ti-plug-connected-x"></i> Scollega</button>
           </div>
         </div>
+        <details class="card settings-row-card menu-card">
+          <summary class="settings-row" style="cursor:pointer;list-style:none">
+            <div><div class="settings-row-title">Sezioni del menu</div><div class="settings-row-sub">Scegli quali vedere su questo telefono</div></div>
+            <i class="ti ti-chevron-down" style="color:var(--muted)"></i>
+          </summary>
+          <div id="menuSezioniLista"></div>
+        </details>
         <div class="card settings-row-card">
           <div class="settings-row">
             <div><div class="settings-row-title">Tema scuro</div><div class="settings-row-sub">Più riposante la sera</div></div>
@@ -2397,6 +2423,12 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
           </div>
         </div>
         <div class="card admin-only">
+          <div class="card-title"><i class="ti ti-brand-google-drive"></i> Backup completo su Google Drive</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Salva tutto, foto, note vocali e documenti compresi, in una cartella del tuo Drive. Si tengono gli ultimi 8. L'app vede solo i file che crea lei.</div>
+          <div id="driveBackupStato" style="font-size:13px;margin-top:.5rem;line-height:1.5">—</div>
+          <div class="btn-row"><button class="btn btn-primary" id="driveBackupBtn" style="flex:1" onclick="backupSuDrive()"><i class="ti ti-cloud-upload"></i> Salva su Drive adesso</button></div>
+        </div>
+        <div class="card admin-only">
           <div class="card-title"><i class="ti ti-feather"></i> Alleggerisci foto e documenti</div>
           <div id="alleggTesto" style="font-size:13px;color:var(--muted);line-height:1.5">—</div>
           <div class="btn-row"><button class="btn btn-primary" id="alleggBtn" style="flex:1" onclick="alleggerisciFile()"><i class="ti ti-feather"></i> Converti ora</button></div>
@@ -2446,7 +2478,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
 <div id="voiceOverlay" class="voice-overlay" style="display:none">
   <div class="voice-circle" id="voiceCircle">🎙️</div>
   <div class="voice-status" id="voiceStatus">Tocca per parlare</div>
-  <div class="voice-text" id="voiceText">Dimmi cosa hai fatto in giardino, es: "Ho potato l'olivo" o "Ho irrigato il basilico"</div>
+  <div class="voice-text" id="voiceText">Dimmi cosa hai fatto o cosa c'è da fare, es: "Ho potato l'olivo" oppure "Tra due settimane concima il limone"</div>
   <div style="display:flex;gap:10px;margin-top:.5rem">
     <button onclick="closeVoiceMode()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:10px 20px;border-radius:24px;cursor:pointer;font-family:var(--font);font-size:14px">Chiudi</button>
     <button onclick="confermaVoiceAttivita()" id="voiceConfirmBtn" style="display:none;background:#16a34a;color:#fff;border:none;padding:10px 20px;border-radius:24px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:600">✅ Registra attività</button>
@@ -3028,9 +3060,11 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     <div class="modal-handle"></div>
     <div class="modal-title"><span id="galleriaPiantaNome"></span></div>
     <div class="pm-tabs">
+      <button class="pill" id="pmTabDiario" onclick="pmTab('diario')"><i class="ti ti-timeline"></i> Diario</button>
       <button class="pill active" id="pmTabFoto" onclick="pmTab('foto')"><i class="ti ti-photo"></i> Foto <b id="pmNFoto"></b></button>
       <button class="pill" id="pmTabAudio" onclick="pmTab('audio')"><i class="ti ti-microphone"></i> Note vocali <b id="pmNAudio"></b></button>
     </div>
+    <div id="pmSezDiario" style="display:none"><div id="diarioPiantaLista"></div></div>
     <div id="pmSezFoto">
       <input type="text" class="form-control" id="pmDidascalia" maxlength="120" placeholder="Didascalia (facoltativa), es. prima fioritura">
       <div class="pm-azioni">
@@ -3218,7 +3252,7 @@ window.switchTab = function(name) {
   if (name==='Enciclopedia') initEnciclopedia();
   if (name==='Diagnosi') initDiagnosi();
   if (name==='Racconto') initRaccontoPagina();
-  if (name==='Impostazioni') { initImpostazioni(); aggiornaBoxAlleggerisci(); }
+  if (name==='Impostazioni') { initImpostazioni(); aggiornaBoxAlleggerisci(); aggiornaBoxBackupDrive(); renderMenuSezioni(); }
   aggiornaTitoloPagina(name);
 };
 
@@ -3546,6 +3580,39 @@ window.scollegaDispositivo = async function() {
   mostraAuthBox(true);
 };
 
+
+// ── MENU PERSONALIZZABILE (v7.2): ognuno sceglie quali sezioni vedere, su questo dispositivo ──
+const MENU_SEZIONI = [
+  ['Scadenze','Scadenze',1], ['Calendario','Calendario',1], ['Mappa','Mappa',1], ['AI','AI Consigli',1], ['Diagnosi','Diagnosi malattie',1],
+  ['Meteo','Meteo e luna',1], ['Racconto','Racconta il giardino',0], ['Cantiere','Cantiere',1], ['Spese','Spese',1], ['Stats','Statistiche',1],
+  ['Rubrica','Rubrica',1], ['Bacheca','Bacheca',1], ['Ricerca','Cerca',1], ['Storico','Storico',1], ['Log','Log modifiche',1]
+];
+const _menuKey = () => 'menuSezioni_' + (currentUser || '');
+function menuPreferenze() { try { return JSON.parse(localStorage.getItem(_menuKey()) || '{}'); } catch(e) { return {}; } }
+function sezioneVisibile(id) { const pr = menuPreferenze(); const def = (MENU_SEZIONI.find(x => x[0] === id) || [0,0,1])[2]; return id in pr ? !!pr[id] : !!def; }
+function applicaMenuSezioni() {
+  for (const [id, , def] of MENU_SEZIONI) {
+    const vis = sezioneVisibile(id);
+    const el = document.getElementById('dnav' + id);
+    if (el) {
+      el.classList.toggle('menu-nascosta', !vis);
+      if (!def && vis) el.style.display = '';            // sezioni nascoste di serie (es. Racconta il giardino)
+    }
+    if (id === 'Cantiere') document.getElementById('bnavCantiere')?.classList.toggle('menu-nascosta', !vis);
+  }
+}
+window.renderMenuSezioni = function() {
+  const el = document.getElementById('menuSezioniLista'); if (!el) return;
+  el.innerHTML = MENU_SEZIONI.filter(([id]) => !(id === 'Spese' && currentRole !== 'admin')).map(([id, nome]) => `
+    <label class="settings-row menu-row"><span>${nome}</span>
+      <span class="switch"><input type="checkbox" ${sezioneVisibile(id) ? 'checked' : ''} onchange="cambiaMenuSezione('${id}', this.checked)"><span></span></span></label>`).join('');
+};
+window.cambiaMenuSezione = function(id, vis) {
+  const pr = menuPreferenze(); pr[id] = vis;
+  localStorage.setItem(_menuKey(), JSON.stringify(pr));
+  applicaMenuSezioni();
+};
+
 // ── LOGIN / LOGOUT ─────────────────────────────────────
 window.doLogin = function() {
   const nome = document.getElementById('loginUtente').value;
@@ -3569,6 +3636,7 @@ window.doLogin = function() {
   if (drawerRoleEl) drawerRoleEl.textContent = currentRole==='admin' ? '🔑 Admin' : '👁 User';
   showScreen('screenMain');
   applyRoleUI();
+  applicaMenuSezioni();
   loadAll();
   // Dopo caricamento apri dashboard
   setTimeout(() => drawerNav('Dashboard'), 500);
@@ -5936,6 +6004,122 @@ window.alleggerisciFile = async function() {
 };
 
 // ══════════════════════════════════════════
+// BACKUP COMPLETO SU GOOGLE DRIVE (v7.2)
+// Usa lo stesso Client ID di Google Calendar, con il permesso "drive.file":
+// l'app vede e gestisce SOLO i file che crea lei (la cartella dei backup), non il resto del tuo Drive.
+// ══════════════════════════════════════════
+const DRIVE_CARTELLA = 'Giardino di Quintilina - backup';
+const DRIVE_TIENI = 8;          // backup conservati
+let _driveTokenClient = null, _driveToken = null, _driveTokenExp = 0;
+
+function ottieniTokenDrive() {
+  return new Promise((ok, ko) => {
+    if (_driveToken && Date.now() < _driveTokenExp - 60000) return ok(_driveToken);
+    const clientId = localStorage.getItem('gcalClientId');
+    if (!clientId) return ko(new Error('manca il Google Client ID (Impostazioni → Google Calendar)'));
+    if (!window.google?.accounts?.oauth2) return ko(new Error('libreria Google non ancora caricata, riprova tra un istante'));
+    _driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: r => {
+        if (r.error) return ko(new Error(r.error === 'access_denied' ? 'permesso negato' : r.error));
+        _driveToken = r.access_token; _driveTokenExp = Date.now() + (r.expires_in || 3500) * 1000;
+        ok(_driveToken);
+      },
+      error_callback: e => ko(new Error(e?.type === 'popup_closed' ? 'finestra di Google chiusa' : (e?.message || 'accesso Google non riuscito')))
+    });
+    _driveTokenClient.requestAccessToken({prompt: localStorage.getItem('driveConsenso') ? '' : 'consent'});
+  });
+}
+
+async function driveApi(token, url, opt = {}) {
+  const res = await fetch(url, {...opt, headers: {Authorization: 'Bearer ' + token, ...(opt.headers || {})}});
+  if (!res.ok) {
+    const j = await res.json().catch(() => ({}));
+    const msg = j.error?.message || ('errore ' + res.status);
+    if (/has not been used|is disabled/i.test(msg)) throw new Error('attiva "Google Drive API" nel progetto Google Cloud (stesso progetto del Calendar)');
+    throw new Error(msg);
+  }
+  return res;
+}
+
+async function cartellaBackupDrive(token) {
+  const q = encodeURIComponent(`name='${DRIVE_CARTELLA}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const r = await (await driveApi(token, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`)).json();
+  if (r.files?.length) return r.files[0].id;
+  const c = await (await driveApi(token, 'https://www.googleapis.com/drive/v3/files?fields=id', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: DRIVE_CARTELLA, mimeType: 'application/vnd.google-apps.folder'})
+  })).json();
+  return c.id;
+}
+
+function statoBackupDrive(testo) {
+  const el = document.getElementById('driveBackupStato'); if (el) el.textContent = testo;
+}
+
+window.backupSuDrive = async function() {
+  const btn = document.getElementById('driveBackupBtn');
+  if (!navigator.onLine) { showToast('Serve la connessione a internet'); return; }
+  try {
+    if (btn) btn.disabled = true;
+    statoBackupDrive('⏳ Accesso a Google…');
+    const token = await ottieniTokenDrive();
+    localStorage.setItem('driveConsenso', '1');
+    statoBackupDrive('⏳ Preparo il backup con foto, note vocali e documenti…');
+    const backup = await costruisciBackupObject(true);
+    const blob = new Blob([JSON.stringify(backup)], {type: 'application/json'});
+    const mb = (blob.size / 1048576).toLocaleString('it-IT', {maximumFractionDigits: 1});
+    statoBackupDrive('⏳ Carico ' + mb + ' MB su Drive…');
+    const cartella = await cartellaBackupDrive(token);
+    const nome = 'backup-giardino-quintilina-' + isoLocale() + '-' + new Date().toTimeString().slice(0,5).replace(':','') + '.json';
+    const avvio = await driveApi(token, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json'},
+      body: JSON.stringify({name: nome, parents: [cartella], mimeType: 'application/json'})
+    });
+    const dove = avvio.headers.get('Location');
+    if (!dove) throw new Error('Drive non ha accettato il caricamento');
+    await driveApi(token, dove, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: blob});
+    // conserva solo gli ultimi backup
+    try {
+      const q = encodeURIComponent(`'${cartella}' in parents and trashed=false`);
+      const l = await (await driveApi(token, `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&fields=files(id,name)&pageSize=50`)).json();
+      for (const f of (l.files || []).slice(DRIVE_TIENI)) await driveApi(token, 'https://www.googleapis.com/drive/v3/files/' + f.id, {method: 'DELETE'});
+    } catch(e) { console.warn('Pulizia backup Drive:', e); }
+    localStorage.setItem('driveBackupUltimo', new Date().toISOString());
+    statoBackupDrive('✅ Ultimo backup: oggi, ' + mb + ' MB, nella cartella "' + DRIVE_CARTELLA + '"');
+    addLog('add','☁️','Backup completo salvato su Google Drive (' + mb + ' MB)', currentUser);
+    showToast('✅ Backup salvato su Google Drive');
+    renderPromemoriaBackupDrive();
+  } catch(e) {
+    statoBackupDrive('❌ ' + e.message);
+    showToast('❌ Backup su Drive non riuscito: ' + e.message, 5000);
+  } finally { if (btn) btn.disabled = false; }
+};
+
+function giorniDalBackupDrive() {
+  const u = localStorage.getItem('driveBackupUltimo');
+  return u ? Math.floor((Date.now() - new Date(u)) / 86400000) : null;
+}
+window.aggiornaBoxBackupDrive = function() {
+  const g = giorniDalBackupDrive();
+  if (!localStorage.getItem('gcalClientId')) statoBackupDrive('Serve il Google Client ID: lo stesso di Google Calendar, più sotto in questa pagina.');
+  else statoBackupDrive(g === null ? 'Nessun backup su Drive da questo dispositivo.' : g === 0 ? '✅ Ultimo backup: oggi.' : 'Ultimo backup: ' + g + (g === 1 ? ' giorno' : ' giorni') + ' fa.');
+};
+// Promemoria in Home una volta a settimana (solo admin, solo se Google è configurato)
+function renderPromemoriaBackupDrive() {
+  const el = document.getElementById('dashDriveBackup'); if (!el) return;
+  const g = giorniDalBackupDrive();
+  if (currentRole !== 'admin' || !localStorage.getItem('gcalClientId') || (g !== null && g < 7)) { el.innerHTML = ''; return; }
+  el.innerHTML = `<button class="dash-wa-card dash-animate" onclick="backupSuDrive()">
+      <span style="font-size:26px">☁️</span>
+      <span style="flex:1;text-align:left"><strong>Backup settimanale su Drive</strong>
+      <small>${g === null ? 'Non l\'hai ancora fatto' : 'Ultimo ' + g + ' giorni fa'} · tocca per salvarlo adesso, con tutte le foto</small></span>
+      <i class="ti ti-chevron-right" style="color:var(--muted)"></i></button>`;
+}
+
+// ══════════════════════════════════════════
 // FOTO E NOTE VOCALI PER PIANTA (v6.7)
 // Foto: collezione piante_foto (come prima, ora anche più foto insieme e didascalia).
 // Note vocali: piante_audio contiene solo i dati leggeri (data, autore, durata, trascrizione),
@@ -5946,7 +6130,8 @@ const NV_MAX_SEC = 120, NV_MAX_BYTES = 680000;   // ~2 minuti, sotto il limite d
 const _nvCache = {};
 let _rec = null;
 
-function puoEliminareMedia(autore) { return currentRole === 'admin' || (autore && autore === currentUser); }
+// Admin elimina tutto; gli altri solo ciò che hanno aggiunto loro (riconosciuto dall'account collegato, come nelle regole del database)
+function puoEliminareMedia(r) { return currentRole === 'admin' || !!(r && r.autore_email && r.autore_email === fbAuth?.currentUser?.email); }
 
 window.apriMediaPianta = function(id, tab) {
   if (!id) return;
@@ -5962,6 +6147,9 @@ window.apriGalleriaPianta = function() { apriMediaPianta(editingPiantaId, 'foto'
 
 window.pmTab = function(t) {
   mediaPiantaTab = t;
+  document.getElementById('pmTabDiario').classList.toggle('active', t === 'diario');
+  document.getElementById('pmSezDiario').style.display = t === 'diario' ? 'block' : 'none';
+  if (t === 'diario') renderDiarioPianta();
   document.getElementById('pmTabFoto').classList.toggle('active', t === 'foto');
   document.getElementById('pmTabAudio').classList.toggle('active', t === 'audio');
   document.getElementById('pmSezFoto').style.display = t === 'foto' ? 'block' : 'none';
@@ -5983,6 +6171,57 @@ function aggiornaContatoriMedia() {
   if (ea) ea.textContent = na || '';
 }
 
+
+// ── DIARIO DELLA PIANTA (v7.2): foto, note vocali, interventi e attività in un'unica cronologia ──
+function renderDiarioPianta() {
+  const el = document.getElementById('diarioPiantaLista');
+  if (!el || !mediaPiantaId) return;
+  const id = mediaPiantaId;
+  const oggi = isoLocale();
+  const voci = [];
+  pianteFoto.filter(f => f.pianta_id === id).forEach(f => voci.push({data: f.data, tipo: 'foto', x: f}));
+  pianteAudio.filter(a => a.pianta_id === id).forEach(a => voci.push({data: a.data, tipo: 'audio', x: a}));
+  pianteInterventi.filter(i => i.pianta_id === id && i.data).forEach(i => voci.push({data: i.data, tipo: 'intervento', x: i}));
+  attivita.filter(a => a.pianta_id === id && a.data_eseguita).forEach(a => voci.push({data: a.data_eseguita, tipo: 'attivita', x: a}));
+  const prossime = attivita.filter(a => a.pianta_id === id && a.data_prossima && a.data_prossima >= oggi)
+    .sort((a,b) => a.data_prossima.localeCompare(b.data_prossima)).slice(0, 3);
+  voci.sort((a,b) => String(b.data).localeCompare(String(a.data)));
+  const giorno = d => new Date(String(d).length === 10 ? d + 'T12:00' : d).toLocaleDateString('it-IT', {day:'numeric', month:'short'});
+  let html = '';
+  if (prossime.length) {
+    html += '<div class="dp-mese">In programma</div>' + prossime.map(a => `<div class="dp-voce dp-prossima">
+      <div class="dp-ic">📅</div><div class="dp-body"><div class="dp-tit">${escH(a.tipo)}</div>
+      <div class="dp-meta">entro ${giorno(a.data_prossima)}${a.note ? ' · ' + escH(a.note) : ''}</div></div></div>`).join('');
+  }
+  if (!voci.length && !prossime.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:1.5rem"><i class="ti ti-timeline"></i><p>Il diario è vuoto. Aggiungi una foto, una nota vocale o registra un\'attività: compariranno qui in ordine di data.</p></div>';
+    return;
+  }
+  let meseCorr = '';
+  voci.forEach(v => {
+    const dt = new Date(String(v.data).length === 10 ? v.data + 'T12:00' : v.data);
+    const mese = dt.toLocaleDateString('it-IT', {month:'long', year:'numeric'});
+    if (mese !== meseCorr) { meseCorr = mese; html += `<div class="dp-mese">${mese}</div>`; }
+    const x = v.x, quando = giorno(v.data);
+    if (v.tipo === 'foto') html += `<div class="dp-voce" onclick="apriPlantFotoLightbox('${x.id}')" style="cursor:pointer">
+        <img class="dp-foto" src="${anteprima(x)}" loading="lazy" alt=""><div class="dp-body"><div class="dp-tit">📷 Foto${x.didascalia ? ': ' + escH(x.didascalia) : ''}</div>
+        <div class="dp-meta">${quando}${x.autore ? ' · ' + escH(x.autore) : ''}</div></div></div>`;
+    else if (v.tipo === 'audio') html += `<div class="dp-voce" onclick="pmTab('audio')" style="cursor:pointer">
+        <div class="dp-ic">🎙️</div><div class="dp-body"><div class="dp-tit">Nota vocale · ${fmtDurata(x.durata || 0)}</div>
+        ${x.trascrizione ? `<div class="dp-testo">${escH(x.trascrizione)}</div>` : ''}
+        <div class="dp-meta">${quando}${x.autore ? ' · ' + escH(x.autore) : ''}</div></div></div>`;
+    else if (v.tipo === 'intervento') html += `<div class="dp-voce">
+        <div class="dp-ic">🛠️</div><div class="dp-body"><div class="dp-tit">${escH(x.tipo || 'Intervento')}</div>
+        ${x.descrizione ? `<div class="dp-testo">${escH(x.descrizione)}</div>` : ''}
+        <div class="dp-meta">${quando}${x.utente ? ' · ' + escH(x.utente) : ''}</div></div></div>`;
+    else html += `<div class="dp-voce">
+        <div class="dp-ic">✅</div><div class="dp-body"><div class="dp-tit">${escH(x.tipo)}</div>
+        ${x.note ? `<div class="dp-testo">${escH(x.note)}</div>` : ''}
+        <div class="dp-meta">${quando}${x.utente ? ' · ' + escH(x.utente) : ''}</div></div></div>`;
+  });
+  el.innerHTML = html;
+}
+
 // ── FOTO ──
 window.uploadPlantFoto = async function(input) {
   const files = [...(input.files || [])];
@@ -5995,7 +6234,7 @@ window.uploadPlantFoto = async function(input) {
   for (const file of files) {
     try {
       const foto = await comprimiFoto(file, 900, 0.72);
-      const nuovo = await salvaConFileSeparato('piante_foto', {pianta_id: piantaId, foto, data: new Date().toISOString(), autore: currentUser, didascalia});
+      const nuovo = await salvaConFileSeparato('piante_foto', {pianta_id: piantaId, foto, data: new Date().toISOString(), autore: currentUser, autore_email: fbAuth?.currentUser?.email || '', didascalia});
       if (!pianteFoto.some(x => x.id === nuovo.id)) pianteFoto.unshift(nuovo);
       fatte++;
     } catch(err) {
@@ -6011,6 +6250,7 @@ window.uploadPlantFoto = async function(input) {
 };
 
 function renderGalleriaPiantaGrid() {
+  if (mediaPiantaTab === 'diario') renderDiarioPianta();
   aggiornaContatoriMedia();
   const el = document.getElementById('galleriaPiantaGrid');
   if (!el || !mediaPiantaId) return;
@@ -6030,7 +6270,7 @@ window.apriPlantFotoLightbox = function(id) {
   mostraFotoNelVisore('piante_foto', f);
   document.getElementById('lightboxDate').textContent = new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) + (f.autore ? ' · ' + f.autore : '');
   document.getElementById('lightboxCaption').textContent = f.didascalia || '';
-  document.getElementById('lightboxDeleteBtn').style.display = puoEliminareMedia(f.autore) ? 'inline-flex' : 'none';
+  document.getElementById('lightboxDeleteBtn').style.display = puoEliminareMedia(f) ? 'inline-flex' : 'none';
   document.getElementById('cantiereLightbox').style.display = 'flex';
 };
 
@@ -6115,7 +6355,7 @@ async function salvaNotaVocale(piantaId, blob, durata) {
     if (audio.length > 990000) throw new Error('nota troppo lunga, registra un messaggio più breve');
     const ref = doc(collection(db,'piante_audio'));
     const chiave = getGroqKey();
-    const meta = {pianta_id: piantaId, data: new Date().toISOString(), autore: currentUser, durata, mime: blob.type, dimensione: blob.size,
+    const meta = {pianta_id: piantaId, data: new Date().toISOString(), autore: currentUser, autore_email: fbAuth?.currentUser?.email || '', durata, mime: blob.type, dimensione: blob.size,
                   trascrizione: '', stato_trascrizione: chiave ? 'in_corso' : 'nessuna_chiave'};
     await setDoc(doc(db,'piante_audio_dati', ref.id), {pianta_id: piantaId, audio});   // prima il file, poi la scheda
     await setDoc(ref, meta);
@@ -6179,6 +6419,7 @@ async function caricaAudioNota(id) {
 }
 
 function renderAudioPiantaLista() {
+  if (mediaPiantaTab === 'diario') renderDiarioPianta();
   aggiornaContatoriMedia();
   const el = document.getElementById('audioPiantaLista');
   if (!el || !mediaPiantaId) return;
@@ -6198,7 +6439,7 @@ function renderAudioPiantaLista() {
         <audio id="nvAudio_${a.id}" controls preload="none" style="display:none"></audio>
         ${testo}
       </div>
-      ${puoEliminareMedia(a.autore) ? `<button class="icon-btn icon-btn-sm" onclick="eliminaNotaVocale('${a.id}')" aria-label="Elimina nota"><i class="ti ti-trash"></i></button>` : ''}
+      ${puoEliminareMedia(a) ? `<button class="icon-btn icon-btn-sm" onclick="eliminaNotaVocale('${a.id}')" aria-label="Elimina nota"><i class="ti ti-trash"></i></button>` : ''}
     </div>`;
   }).join('');
 }
@@ -6220,7 +6461,7 @@ window.ascoltaNotaVocale = async function(id) {
 
 window.eliminaNotaVocale = async function(id) {
   const a = pianteAudio.find(x => x.id === id); if (!a) return;
-  if (!puoEliminareMedia(a.autore)) return;
+  if (!puoEliminareMedia(a)) return;
   if (!confirm('Eliminare questa nota vocale?')) return;
   try {
     await deleteDoc(doc(db,'piante_audio',id));
@@ -7617,6 +7858,7 @@ async function initDashboard() {
       <div id="dashAnomalyAlert"></div>
       <div id="dashIrrigazioneAlert"></div>
       <div id="dashWaRiepilogo"></div>
+      <div id="dashDriveBackup"></div>
       <div id="dashCantiereAlert"></div>
       <div id="dashPromemoriaStagionali"></div>
     </div>
@@ -7743,6 +7985,7 @@ async function initDashboard() {
 
   // Previsioni meteo dei prossimi 7 giorni
   renderMeteoSettimana().catch(e => console.warn('Meteo settimana:', e));
+  try { renderPromemoriaBackupDrive(); } catch(e) {}
 
   // Carica la lista dei backup automatici
   renderListaBackup();
@@ -7803,7 +8046,7 @@ async function costruisciBackupObject(perDownload) {
   if (perDownload) {
     // Il file scaricato contiene anche foto e documenti interi, anche quelli nel formato leggero
     backup.fileSeparati = {};
-    for (const coll of Object.keys(FILE_SEPARATI)) {
+    for (const coll of [...Object.keys(FILE_SEPARATI), 'piante_audio']) {
       try {
         const snap = await getDocs(collection(db, coll + '_dati'));
         backup.fileSeparati[coll] = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
@@ -8034,7 +8277,7 @@ window.toggleVoiceMode = function() {
   overlay.style.display = 'flex';
   voiceParsedActivity = null;
   document.getElementById('voiceConfirmBtn').style.display = 'none';
-  document.getElementById('voiceText').textContent = 'Dimmi cosa hai fatto in giardino, es: "Ho potato l\'olivo" o "Ho irrigato il basilico"';
+  document.getElementById('voiceText').textContent = 'Dimmi cosa hai fatto o cosa c\'è da fare, es: "Ho potato l\'olivo" oppure "Tra due settimane concima il limone"';
   startVoiceListening();
 };
 
@@ -8097,14 +8340,17 @@ async function processVoiceTranscript(transcript) {
   }
 
   const pianteNomi = piante.map(p => p.nome).join(', ');
+  const oggiD = new Date();
   const prompt = `Analizza questa frase detta a voce da un giardiniere: "${transcript}"
 
+Oggi è ${oggiD.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${isoLocale(oggiD)}).
 Piante disponibili nel giardino: ${pianteNomi}
 
+Capisci se descrive un lavoro GIÀ FATTO (es. "ho potato l'olivo") oppure una cosa DA FARE in futuro (es. "tra due settimane concima il limone", "venerdì tratta le rose", "ricordami di raccogliere i pomodori a fine mese").
 Estrai SOLO un oggetto JSON con questi campi (nessun testo extra, nessun markdown):
-{"pianta": "nome pianta piu simile tra quelle disponibili o null se non trovata", "tipo": "uno tra: Potatura, Concimatura, Irrigazione, Trattamento, Raccolta, Altro", "note": "eventuali dettagli aggiuntivi menzionati o stringa vuota"}
+{"pianta": "nome pianta più simile tra quelle disponibili o null", "tipo": "uno tra: Potatura, Concimatura, Irrigazione, Trattamento, Raccolta, Altro", "quando": "fatto" oppure "da_fare", "data": "per da_fare: data in formato AAAA-MM-GG calcolata a partire da oggi; per fatto: null", "ripeti_giorni": "numero di giorni se chiede di ripetere (es. ogni mese = 30), altrimenti null", "note": "eventuali dettagli (prodotti, quantità) o stringa vuota"}
 
-Se la frase non descrive un'attivita di giardinaggio, rispondi con {"pianta": null, "tipo": null, "note": ""}`;
+Se la frase non descrive un'attività di giardinaggio, rispondi con {"pianta": null, "tipo": null, "quando": null, "data": null, "ripeti_giorni": null, "note": ""}`;
 
   try {
     const res = await aiFetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -8131,8 +8377,18 @@ Se la frase non descrive un'attivita di giardinaggio, rispondi con {"pianta": nu
       return;
     }
 
-    voiceParsedActivity = {piantaId: piantaMatch.id, piantaNome: piantaMatch.nome, tipo: parsed.tipo, note: parsed.note||''};
+    const daFare = parsed.quando === 'da_fare' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.data || '');
+    const ripeti = parseInt(parsed.ripeti_giorni) || 0;
+    voiceParsedActivity = {piantaId: piantaMatch.id, piantaNome: piantaMatch.nome, tipo: parsed.tipo, note: parsed.note||'', daFare, data: daFare ? parsed.data : '', ripeti};
     document.getElementById('voiceStatus').textContent = 'Confermi?';
+    if (daFare) {
+      const quando = new Date(parsed.data + 'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+      document.getElementById('voiceText').innerHTML = `📅 Da fare: <strong>${escH(parsed.tipo)}</strong> su <strong>${escH(piantaMatch.nome)}</strong><br>entro <strong>${quando}</strong>${ripeti ? '<br><span style="font-size:12px;opacity:.8">poi ogni ' + ripeti + ' giorni</span>' : ''}${parsed.note ? '<br><span style="font-size:12px;opacity:.8">' + escH(parsed.note) + '</span>' : ''}`;
+      document.getElementById('voiceConfirmBtn').textContent = '📅 Salva scadenza';
+      document.getElementById('voiceConfirmBtn').style.display = 'inline-block';
+      return;
+    }
+    document.getElementById('voiceConfirmBtn').textContent = '✅ Registra attività';
     document.getElementById('voiceText').innerHTML = `<strong>${parsed.tipo}</strong> su <strong>${piantaMatch.nome}</strong>${parsed.note?'<br><span style="font-size:12px;opacity:.8">'+parsed.note+'</span>':''}`;
     document.getElementById('voiceConfirmBtn').style.display = 'inline-block';
 
@@ -8144,7 +8400,36 @@ Se la frase non descrive un'attivita di giardinaggio, rispondi con {"pianta": nu
 
 window.confermaVoiceAttivita = async function() {
   if (!voiceParsedActivity) return;
+  if (currentRole !== 'admin') { showToast('👁 Modalità sola lettura: attività e scadenze le registra l\'admin'); return; }
   const oggi = isoLocale();
+  const v = voiceParsedActivity;
+  if (v.daFare) {
+    try {
+      // Se c'è già un'attività di quel tipo per quella pianta, aggiorna la sua prossima scadenza; altrimenti crea un promemoria
+      const esistente = attivita.filter(a => a.pianta_id === v.piantaId && a.tipo === v.tipo)
+        .sort((a,b) => String(b.data_eseguita||'').localeCompare(String(a.data_eseguita||'')))[0];
+      const nota = (v.note ? v.note + ' ' : '') + '(promemoria a voce)';
+      let oggetto;
+      if (esistente) {
+        const upd = {data_prossima: v.data};
+        if (v.ripeti) upd.ripeti = v.ripeti;
+        if (v.note) upd.note = (esistente.note ? esistente.note + ' · ' : '') + v.note;
+        await updateDoc(doc(db,'attivita',esistente.id), upd);
+        Object.assign(esistente, upd);
+        oggetto = esistente;
+      } else {
+        const rec = {pianta_id: v.piantaId, cantiere_fase_id:'', tipo: v.tipo, data_eseguita: '', data_prossima: v.data, note: nota, ripeti: v.ripeti || 0, contatto_id:'', promemoria: true, utente: currentUser};
+        const ref = await addDoc(collection(db,'attivita'), rec);
+        oggetto = {id: ref.id, ...rec};
+        if (!attivita.some(a => a.id === ref.id)) attivita.unshift(oggetto);
+      }
+      addLog('add','🎙️','Scadenza a voce: '+v.tipo+' su '+v.piantaNome+' entro il '+v.data, currentUser);
+      showToast('📅 Scadenza salvata: '+v.tipo+' su '+v.piantaNome);
+      Promise.resolve().then(() => syncGcalForAttivita(oggetto)).catch(() => {});
+      closeVoiceMode();
+    } catch(e) { showToast('❌ Errore salvataggio: '+e.message); }
+    return;
+  }
   try {
     const ref = await addDoc(collection(db,'attivita'), {
       pianta_id: voiceParsedActivity.piantaId,
@@ -8897,6 +9182,16 @@ window.testWhatsApp = async function() {
 })();
 
 const APP_CHANGELOG = [
+  {v:'7.2', data:'2026-11-28', titolo:'Diario, scadenze a voce, backup su Drive', novita:[
+    '📖 Diario della pianta: foto, note vocali, interventi e attività in un\'unica cronologia (pulsante 📷 🎙️ sulla scheda)',
+    '🎙️ "Ciao Giardino" capisce anche le cose da fare: "tra due settimane concima il limone" crea la scadenza',
+    '☁️ Backup completo su Google Drive (foto, note vocali e documenti compresi), con promemoria settimanale in Home',
+    '🧭 Impostazioni → Sezioni del menu: scegli quali sezioni vedere',
+    '🔐 Pronte le regole per ruolo: Antonella aggiunge foto, note vocali e messaggi in bacheca, il resto lo modifica solo l\'admin',
+  ]},
+  {v:'7.1', data:'2026-11-28', titolo:'Nuova icona', novita:[
+    '🌿 Nuova icona dell\'app (verde bosco con rametto salvia) e nome "Giardino di Quintilina" quando la installi sul telefono',
+  ]},
   {v:'7.0', data:'2026-11-28', titolo:'Rifinitura grafica', novita:[
     '🎨 Diagnosi, Racconta il giardino e Spese allineati al nuovo stile, anche in tema scuro',
     '🏷️ Etichette delle piante (biologico, in vaso, nuovo...) leggibili anche in tema scuro',
@@ -10003,7 +10298,7 @@ function renderPiante() {
         <div class="pc2-shade"></div>
         <button class="pc2-btn l" onclick="event.stopPropagation();apriInterventiPianta('${p.id}')" title="Registro interventi" aria-label="Registro interventi"><i class="ti ti-list-details"></i></button>
         <button class="pc2-btn r" onclick="event.stopPropagation();generaQRPianta('${p.id}')" title="QR Code" aria-label="QR Code"><i class="ti ti-qrcode"></i></button>
-        <button class="pc2-media" onclick="event.stopPropagation();apriMediaPianta('${p.id}','foto')" title="Foto e note vocali" aria-label="Foto e note vocali"><i class="ti ti-camera"></i>${fotoMie.length ? '<b>' + fotoMie.length + '</b>' : ''}<i class="ti ti-microphone"></i>${nAudio ? '<b>' + nAudio + '</b>' : ''}</button>
+        <button class="pc2-media" onclick="event.stopPropagation();apriMediaPianta('${p.id}','diario')" title="Diario, foto e note vocali" aria-label="Diario, foto e note vocali"><i class="ti ti-camera"></i>${fotoMie.length ? '<b>' + fotoMie.length + '</b>' : ''}<i class="ti ti-microphone"></i>${nAudio ? '<b>' + nAudio + '</b>' : ''}</button>
         ${!fotoMia && wiki && wiki.url ? `<span class="pc2-src" title="${escH((wiki.autore||'') + ' · ' + (wiki.licenza||'') + ' · ' + (wiki.fonte||''))}">${escH(wiki.fonte === 'Wikipedia' ? 'Wikipedia' : 'Wikimedia')}</span>` : ''}
         <div class="pc2-ring" style="--v:${c.score ?? 0};--c:${ringCol}" title="${c.score === null ? 'Nessuna cura programmata' : 'Stato di cura: ' + c.score + '/100'}"><span>${c.score ?? '—'}</span></div>
       </div>
