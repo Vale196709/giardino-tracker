@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="6.6" data-date="2026-11-28">
+<meta name="app-version" content="6.7" data-date="2026-11-28">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Giardino di Quintilina</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
@@ -1309,6 +1309,35 @@ body.dark .toast{background:#24503a}
 .dash-avviso-blu{background:#eef3ff;border:1px solid #d6e0fb;color:#1e3a8a}
 body.dark .dash-avviso-blu{background:rgba(59,91,219,.16);border-color:rgba(147,168,255,.25);color:#b9c8ff}
 .dash-wa-card{border-color:var(--border)!important;background:var(--surf)!important}
+/* ── Foto e note vocali delle piante ── */
+.pc2-media{position:absolute;top:8px;left:50%;transform:translateX(-50%);height:30px;display:flex;align-items:center;gap:3px;padding:0 10px;border:none;border-radius:15px;background:rgba(255,255,255,.88);color:var(--bosco);font-size:15px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);z-index:2;font-family:inherit}
+.pc2-media b{font-size:12px;font-weight:700;margin-right:4px}
+.pc2-media:active{transform:translateX(-50%) scale(.94)}
+.pm-tabs{display:flex;gap:6px;margin-bottom:1rem}
+.pm-tabs .pill{display:inline-flex;align-items:center;gap:6px}
+.pm-tabs .pill b:empty{display:none}
+.pm-tabs .pill b{font-size:11px;background:rgba(255,255,255,.22);border-radius:9px;padding:0 6px}
+.pm-tabs .pill:not(.active) b{background:var(--g1)}
+.pm-azioni{display:flex;gap:8px;margin:.6rem 0 1rem}
+.pm-azioni .btn{flex:1;width:auto;padding:11px 10px;font-size:14px;cursor:pointer}
+.rec-box{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:var(--rad);background:var(--surf2);margin-bottom:1rem}
+.rec-btn{width:60px;height:60px;flex-shrink:0;border-radius:50%;border:none;background:var(--bosco);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(20,48,31,.25);transition:transform .15s,background .15s}
+.rec-btn:active{transform:scale(.93)}
+.rec-btn.on{background:#d14451;animation:recPulse 1.4s ease-in-out infinite}
+.rec-btn:disabled{opacity:.7}
+body.dark .rec-btn:not(.on){background:#2f6a48}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(209,68,81,.45)}50%{box-shadow:0 0 0 12px rgba(209,68,81,0)}}
+.rec-stato{font-weight:600;font-size:15px}
+.rec-timer{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.nv-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}
+.nv-item:first-child{border-top:none}
+.nv-play{width:40px;height:40px;flex-shrink:0;border-radius:50%;border:1px solid var(--border);background:var(--salvia-soft);color:var(--salvia-ink);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nv-body{flex:1;min-width:0}
+.nv-body audio{width:100%;height:36px;margin:4px 0}
+.nv-meta{font-size:12px;color:var(--muted)}
+.nv-testo{font-size:14px;line-height:1.45;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.nv-testo .link-btn{font-size:13px}
+.spin{display:inline-block;animation:spin 1s linear infinite}
 /* ── Testi verdi scritti nel codice: usano il verde del tema ── */
 [style*="color:var(--g7)"],[style*="color:var(--g8)"],[style*="color:#16a34a"],[style*="color:#155a2e"],[style*="color:#1a7a3e"]{color:var(--gtxt)!important}
 [style*="background:var(--g7)"],[style*="background:#1a7a3e"],[style*="background:#155a2e"]{background:var(--bosco)!important}
@@ -2092,7 +2121,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     <div id="panelRicerca" class="tab-panel">
       <div class="search-bar">
         <i class="ti ti-search search-icon"></i>
-        <input type="text" class="search-input" id="searchInput" placeholder="Cerca piante, attività, spese..." oninput="doSearch(this.value)" autocomplete="off">
+        <input type="text" class="search-input" id="searchInput" placeholder="Cerca piante, note vocali, attività, spese..." oninput="doSearch(this.value)" autocomplete="off">
         <button class="search-clear" id="searchClear" onclick="clearSearch()"><i class="ti ti-x"></i></button>
       </div>
       <div id="searchResults" class="search-results">
@@ -2542,7 +2571,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
     </div>
     <div class="btn-row" style="margin-top:0">
       <button class="btn btn-secondary" style="flex:1;width:auto" onclick="generaQRPiantaCorrente()"><i class="ti ti-qrcode"></i> Genera QR Code</button>
-      <button class="btn btn-secondary" style="flex:1;width:auto" onclick="apriGalleriaPianta()"><i class="ti ti-photo"></i> Galleria foto</button>
+      <button class="btn btn-secondary" style="flex:1;width:auto" onclick="apriGalleriaPianta()"><i class="ti ti-photo"></i> Foto e note vocali</button>
     </div>
     <div class="btn-row" style="margin-top:8px">
       <button class="btn btn-secondary" style="flex:1;width:auto;background:var(--g1);color:var(--g7);border-color:var(--g2)" onclick="apriInterventiPianta(editingPiantaIdPub())"><i class="ti ti-list-details"></i> Registro interventi</button>
@@ -2943,20 +2972,34 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
   </div>
 </div>
 
-<!-- MODAL: Galleria foto pianta -->
-<div id="modalGalleriaPianta" class="modal-overlay" style="display:none" onclick="closeOverlay(event,'modalGalleriaPianta')">
+<!-- MODAL: Foto e note vocali pianta -->
+<div id="modalGalleriaPianta" class="modal-overlay" style="display:none" onclick="if(event.target===this)chiudiMediaPianta()">
   <div class="modal-box">
     <div class="modal-handle"></div>
-    <div class="modal-title">📷 Galleria — <span id="galleriaPiantaNome"></span></div>
-    <div id="galleriaPiantaAdminArea" style="margin-bottom:1rem">
-      <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--g1);border:1.5px solid var(--g2);border-radius:var(--rads);color:var(--g7);font-size:13px;cursor:pointer;font-weight:600">
-        <i class="ti ti-camera-plus"></i> Aggiungi foto
-        <input type="file" id="galleriaPiantaInput" accept="image/*" capture="environment" style="display:none" onchange="uploadPlantFoto(this)">
-      </label>
+    <div class="modal-title"><span id="galleriaPiantaNome"></span></div>
+    <div class="pm-tabs">
+      <button class="pill active" id="pmTabFoto" onclick="pmTab('foto')"><i class="ti ti-photo"></i> Foto <b id="pmNFoto"></b></button>
+      <button class="pill" id="pmTabAudio" onclick="pmTab('audio')"><i class="ti ti-microphone"></i> Note vocali <b id="pmNAudio"></b></button>
     </div>
-    <div id="galleriaPiantaGrid" class="cantiere-foto-grid"></div>
+    <div id="pmSezFoto">
+      <input type="text" class="form-control" id="pmDidascalia" maxlength="120" placeholder="Didascalia (facoltativa), es. prima fioritura">
+      <div class="pm-azioni">
+        <label class="btn btn-primary"><i class="ti ti-camera"></i> Scatta
+          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadPlantFoto(this)"></label>
+        <label class="btn btn-secondary"><i class="ti ti-photo-plus"></i> Dalla galleria
+          <input type="file" accept="image/*" multiple style="display:none" onchange="uploadPlantFoto(this)"></label>
+      </div>
+      <div id="galleriaPiantaGrid" class="cantiere-foto-grid"></div>
+    </div>
+    <div id="pmSezAudio" style="display:none">
+      <div class="rec-box">
+        <button class="rec-btn" id="recBtn" onclick="toggleRegistrazione()" aria-label="Registra nota vocale"><i class="ti ti-microphone"></i></button>
+        <div><div class="rec-stato" id="recStato">Tocca per registrare</div><div class="rec-timer" id="recTimer">max 2 minuti</div></div>
+      </div>
+      <div id="audioPiantaLista"></div>
+    </div>
     <div class="btn-row">
-      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('modalGalleriaPianta')">Chiudi</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="chiudiMediaPianta()">Chiudi</button>
     </div>
   </div>
 </div>
@@ -2969,7 +3012,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, setDoc,
-  onSnapshot, enableIndexedDbPersistence
+  onSnapshot, enableIndexedDbPersistence, getDoc
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 // ── STATE ──────────────────────────────────────────────
@@ -2977,7 +3020,7 @@ let db = null, fbApp = null;
 let currentUser = '';
 let currentTab = 'Scadenze';
 let currentRole = 'admin'; // 'admin' o 'user'
-let piante = [], attivita = [], utenti = [], spese = [], note = [], rubrica = [], cantiereFasi = [], cantiereFoto = [], cantiereDocumenti = [], cantiereChecklist = [], cantiereDiario = [], cantiereNC = [], cantiereMateriali = [], pianteFoto = [], pianteInterventi = [];
+let piante = [], attivita = [], utenti = [], spese = [], note = [], rubrica = [], cantiereFasi = [], cantiereFoto = [], cantiereDocumenti = [], cantiereChecklist = [], cantiereDiario = [], cantiereNC = [], cantiereMateriali = [], pianteFoto = [], pianteInterventi = [], pianteAudio = [];
 let currentFilter = 'tutte';
 let cantiereAvanzamenti = []; // storico aggiornamenti % delle fasi: {fase_id, da, a, data, nota, foto, autore}
 let _unsubCantiereAvanzamenti = null;
@@ -3213,7 +3256,7 @@ window.closeDrawer = function() {
 const helpContent = {
   Dashboard: {icon:'🏠', title:'Dashboard', body:'La tua home page. Qui trovi: il meteo del giorno, le scadenze più urgenti, le statistiche rapide, le ultime note in bacheca e il consiglio AI del giorno.<br><br>Tocca "✨ Genera" nel box arancione per ricevere un breve racconto poetico di cosa è successo nel giardino di recente.<br><br>Il <strong>📋 Riepilogo interventi</strong> mostra in un\'unica tabella gli interventi di tutte le piante (filtrabili per tipologia) ed è esportabile in <strong>PDF</strong> o <strong>Excel</strong>.<br><br>Usa la sezione "🚀 Accesso rapido" per saltare velocemente alle altre schermate.<br><br>In fondo trovi il pulsante <strong>"Backup completo dati"</strong> che scarica tutte le piante, attività, spese e note in un file di sicurezza, e il numero di versione dell\'app.'},
   Scadenze: {icon:'📅', title:'Scadenze', body:'Elenco di tutte le attività programmate, con codice colore: <span style="color:#dc2626">🔴 rosso</span> = scaduta, <span style="color:#d97706">🟡 giallo</span> = entro 30 giorni, <span style="color:#16a34a">🟢 verde</span> = in regola.<br><br>Usa i filtri in alto per vedere solo scadute o in arrivo. Tocca il pulsante <strong>+</strong> in basso per aggiungere una nuova attività.'},
-  Piante: {icon:'🌱', title:'Piante', body:'Ogni scheda mostra la <strong>foto</strong> della pianta (la tua ultima dalla galleria, altrimenti una foto vera da Wikipedia/Wikimedia Commons con licenza libera: autore e licenza sono nella scheda di modifica, dove puoi anche <strong>cambiarla</strong>), il <strong>voto di cura</strong> da 0 a 100 (scende quando le cure sono scadute o imminenti) e la <strong>prossima cosa da fare</strong>. In alto i filtri: Tutte, Da curare e i gruppi per tipo.<br><br>Griglia di tutte le piante del giardino con il loro stato di scadenza. Tocca una pianta per modificarla o eliminarla.<br><br>Il pulsante <strong>📋 in alto a sinistra</strong> di ogni scheda (o \"Registro interventi\" dentro la scheda di modifica) apre la <strong>tabella degli interventi</strong> della pianta: data, tipologia (Piantumazione, Innaffiamento, Potatura, Innesto, Concimazione, Altro) e descrizione.<br><br>Usa le <strong>etichette colorate</strong> (biologico, in vaso, urgente...) per organizzare le piante. Tocca <strong>+</strong> per aggiungerne una nuova.'},
+  Piante: {icon:'🌱', title:'Piante', body:'Ogni scheda mostra la <strong>foto</strong> della pianta (la tua ultima dalla galleria, altrimenti una foto vera da Wikipedia/Wikimedia Commons con licenza libera: autore e licenza sono nella scheda di modifica, dove puoi anche <strong>cambiarla</strong>), il <strong>voto di cura</strong> da 0 a 100 (scende quando le cure sono scadute o imminenti) e la <strong>prossima cosa da fare</strong>. In alto i filtri: Tutte, Da curare e i gruppi per tipo.<br><br>Il pulsante <strong>📷 🎙️ in alto al centro</strong> di ogni scheda apre <strong>Foto e note vocali</strong>: scatta una foto o scegline anche più di una dalla galleria (con didascalia facoltativa), oppure registra una <strong>nota vocale</strong> fino a 2 minuti. Le note vengono trascritte in testo in automatico (serve la chiave Groq) e si trovano con la Ricerca. Tutti possono aggiungere; ognuno può eliminare le proprie, l\'admin tutte.<br><br>Griglia di tutte le piante del giardino con il loro stato di scadenza. Tocca una pianta per modificarla o eliminarla.<br><br>Il pulsante <strong>📋 in alto a sinistra</strong> di ogni scheda (o \"Registro interventi\" dentro la scheda di modifica) apre la <strong>tabella degli interventi</strong> della pianta: data, tipologia (Piantumazione, Innaffiamento, Potatura, Innesto, Concimazione, Altro) e descrizione.<br><br>Usa le <strong>etichette colorate</strong> (biologico, in vaso, urgente...) per organizzare le piante. Tocca <strong>+</strong> per aggiungerne una nuova.'},
   Calendario: {icon:'📆', title:'Calendario', body:'Vista mensile con un pallino colorato nei giorni che hanno attività programmate. Tocca un giorno per vedere il dettaglio delle attività previste.'},
   Stats: {icon:'📊', title:'Statistiche', body:'Grafici sulle attività svolte: per mese, per tipo (potatura, irrigazione...) e per pianta. In fondo trovi anche la <strong>previsione spese annuali</strong> basata sulla media mensile attuale.'},
   AI: {icon:'✨', title:'AI Consigli', body:'Tre strumenti AI: il <strong>Piano di cura settimanale</strong> (genera cosa fare nei prossimi 7 giorni per tutte le piante), l\'<strong>Analisi storico</strong> (individua piante trascurate, squilibri e anomalie nelle cure) e i <strong>Consigli su una pianta specifica</strong> (scegli pianta e argomento per un consiglio mirato). Richiede almeno una chiave gratuita (Groq o Google Gemini) da inserire in <strong>Impostazioni → Assistente AI</strong>. Il modello viene scelto e aggiornato automaticamente.'},
@@ -3444,6 +3487,8 @@ window.doLogout = function() {
   if (_unsubCantiereAvanzamenti) { _unsubCantiereAvanzamenti(); _unsubCantiereAvanzamenti = null; }
   if (_unsubPianteFoto) { _unsubPianteFoto(); _unsubPianteFoto = null; }
   if (_unsubPianteInterventi) { _unsubPianteInterventi(); _unsubPianteInterventi = null; }
+  if (_unsubPianteAudio) { _unsubPianteAudio(); _unsubPianteAudio = null; }
+  pianteAudio = [];
   if (_unsubConfig) { _unsubConfig(); _unsubConfig = null; }
   currentUser = ''; currentRole = 'admin'; piante = []; attivita = []; spese = []; note = []; rubrica = []; cantiereFasi = []; cantiereFoto = []; cantiereDocumenti = []; cantiereChecklist = []; cantiereDiario = []; cantiereNC = []; cantiereMateriali = []; pianteFoto = []; pianteInterventi = [];
   document.getElementById('loginPin').value = '';
@@ -5645,58 +5690,91 @@ window.esportaInterventiExcel = async function() {
 // ══════════════════════════════════════════
 // GALLERIA FOTO PER PIANTA
 // ══════════════════════════════════════════
-window.apriGalleriaPianta = function() {
-  if (!editingPiantaId) return;
-  const p = piante.find(x => x.id === editingPiantaId);
+// ══════════════════════════════════════════
+// FOTO E NOTE VOCALI PER PIANTA (v6.7)
+// Foto: collezione piante_foto (come prima, ora anche più foto insieme e didascalia).
+// Note vocali: piante_audio contiene solo i dati leggeri (data, autore, durata, trascrizione),
+// il file audio sta a parte in piante_audio_dati/{stesso id} e si scarica solo quando lo ascolti.
+// ══════════════════════════════════════════
+let mediaPiantaId = null, mediaPiantaTab = 'foto';
+const NV_MAX_SEC = 120, NV_MAX_BYTES = 680000;   // ~2 minuti, sotto il limite di 1 MB di Firestore
+const _nvCache = {};
+let _rec = null;
+
+function puoEliminareMedia(autore) { return currentRole === 'admin' || (autore && autore === currentUser); }
+
+window.apriMediaPianta = function(id, tab) {
+  if (!id) return;
+  mediaPiantaId = id;
+  const p = piante.find(x => x.id === id);
   document.getElementById('galleriaPiantaNome').textContent = p ? p.nome : '';
-  const adminArea = document.getElementById('galleriaPiantaAdminArea');
-  if (adminArea) adminArea.style.display = currentRole === 'admin' ? 'block' : 'none';
+  document.getElementById('pmDidascalia').value = '';
+  pmTab(tab || 'foto');
+  // aperta direttamente (non con openModal): foto e note vocali sono permesse anche agli utenti in sola lettura
+  document.getElementById('modalGalleriaPianta').style.display = 'flex';
+};
+window.apriGalleriaPianta = function() { apriMediaPianta(editingPiantaId, 'foto'); };
+
+window.pmTab = function(t) {
+  mediaPiantaTab = t;
+  document.getElementById('pmTabFoto').classList.toggle('active', t === 'foto');
+  document.getElementById('pmTabAudio').classList.toggle('active', t === 'audio');
+  document.getElementById('pmSezFoto').style.display = t === 'foto' ? 'block' : 'none';
+  document.getElementById('pmSezAudio').style.display = t === 'audio' ? 'block' : 'none';
   renderGalleriaPiantaGrid();
-  openModal('modalGalleriaPianta');
+  renderAudioPiantaLista();
 };
 
-window.uploadPlantFoto = function(input) {
-  const file = input.files[0];
-  if (!file || !editingPiantaId) return;
-  const piantaId = editingPiantaId;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = async () => {
-      const maxSize = 900;
-      let w = img.width, h = img.height;
-      if (w > h) { if (w > maxSize) { h = Math.round(h*maxSize/w); w = maxSize; } }
-      else { if (h > maxSize) { w = Math.round(w*maxSize/h); h = maxSize; } }
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-      const rec = {pianta_id: piantaId, foto: dataUrl, data: new Date().toISOString(), autore: currentUser};
-      try {
-        const ref = await addDoc(collection(db,'piante_foto'), rec);
-        pianteFoto.unshift({id:ref.id, ...rec});
-        renderGalleriaPiantaGrid();
-        renderPiante();
-        addLog('add','📷','Aggiunta foto alla galleria pianta', currentUser);
-        showToast('✅ Foto aggiunta');
-      } catch(err) {
-        showToast('❌ Errore salvataggio foto: ' + err.message);
-      }
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+window.chiudiMediaPianta = function() {
+  if (_rec) fermaRegistrazione();
+  closeModal('modalGalleriaPianta');
+};
+
+function aggiornaContatoriMedia() {
+  const nf = pianteFoto.filter(f => f.pianta_id === mediaPiantaId).length;
+  const na = pianteAudio.filter(a => a.pianta_id === mediaPiantaId).length;
+  const ef = document.getElementById('pmNFoto'), ea = document.getElementById('pmNAudio');
+  if (ef) ef.textContent = nf || '';
+  if (ea) ea.textContent = na || '';
+}
+
+// ── FOTO ──
+window.uploadPlantFoto = async function(input) {
+  const files = [...(input.files || [])];
   input.value = '';
+  if (!files.length || !mediaPiantaId) return;
+  const piantaId = mediaPiantaId;
+  const didascalia = (document.getElementById('pmDidascalia').value || '').trim();
+  let fatte = 0;
+  if (files.length > 1) showToast('⏳ Carico ' + files.length + ' foto...');
+  for (const file of files) {
+    try {
+      const foto = await comprimiFoto(file, 900, 0.72);
+      const rec = {pianta_id: piantaId, foto, data: new Date().toISOString(), autore: currentUser, didascalia};
+      const ref = await addDoc(collection(db,'piante_foto'), rec);
+      if (!pianteFoto.some(x => x.id === ref.id)) pianteFoto.unshift({id: ref.id, ...rec});
+      fatte++;
+    } catch(err) {
+      showToast('❌ Foto non salvata: ' + err.message);
+    }
+  }
+  if (!fatte) return;
+  document.getElementById('pmDidascalia').value = '';
+  renderGalleriaPiantaGrid();
+  renderPiante();
+  addLog('add','📷', fatte === 1 ? 'Aggiunta foto alla pianta' : 'Aggiunte ' + fatte + ' foto alla pianta', currentUser);
+  showToast(fatte === 1 ? '✅ Foto aggiunta' : '✅ ' + fatte + ' foto aggiunte');
 };
 
 function renderGalleriaPiantaGrid() {
+  aggiornaContatoriMedia();
   const el = document.getElementById('galleriaPiantaGrid');
-  if (!el || !editingPiantaId) return;
-  const foto = pianteFoto.filter(f => f.pianta_id === editingPiantaId).sort((a,b) => new Date(b.data)-new Date(a.data));
+  if (!el || !mediaPiantaId) return;
+  const foto = pianteFoto.filter(f => f.pianta_id === mediaPiantaId).sort((a,b) => new Date(b.data)-new Date(a.data));
   if (!foto.length) { el.innerHTML = '<div class="empty-state" style="padding:1.5rem"><i class="ti ti-camera"></i><p>Nessuna foto ancora per questa pianta.</p></div>'; return; }
   el.innerHTML = foto.map(f => `
     <div class="cantiere-foto-item" onclick="apriPlantFotoLightbox('${f.id}')">
-      <img src="${f.foto}" loading="lazy">
+      <img src="${f.foto}" loading="lazy" alt="${escH(f.didascalia || '')}">
       <div class="cantiere-foto-date">${new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</div>
     </div>`).join('');
 }
@@ -5706,9 +5784,9 @@ window.apriPlantFotoLightbox = function(id) {
   lightboxFotoId = id;
   lightboxDeleteFn = deletePlantFoto;
   document.getElementById('lightboxImg').src = f.foto;
-  document.getElementById('lightboxDate').textContent = new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
-  document.getElementById('lightboxCaption').textContent = '';
-  document.getElementById('lightboxDeleteBtn').style.display = currentRole === 'admin' ? 'inline-flex' : 'none';
+  document.getElementById('lightboxDate').textContent = new Date(f.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) + (f.autore ? ' · ' + f.autore : '');
+  document.getElementById('lightboxCaption').textContent = f.didascalia || '';
+  document.getElementById('lightboxDeleteBtn').style.display = puoEliminareMedia(f.autore) ? 'inline-flex' : 'none';
   document.getElementById('cantiereLightbox').style.display = 'flex';
 };
 
@@ -5723,6 +5801,193 @@ async function deletePlantFoto() {
   addLog('delete','🗑️','Eliminata foto pianta', currentUser);
   showToast('Foto eliminata');
 }
+
+// ── NOTE VOCALI: registrazione ──
+function scegliMimeAudio() {
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  return ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm','audio/aac'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+const fmtDurata = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+function aggiornaUIRegistrazione(stato, testo, timer) {
+  const b = document.getElementById('recBtn');
+  if (b) { b.classList.toggle('on', stato === 'on'); b.innerHTML = stato === 'on' ? '<i class="ti ti-player-stop-filled"></i>' : stato === 'busy' ? '<i class="ti ti-loader-2 spin"></i>' : '<i class="ti ti-microphone"></i>'; b.disabled = stato === 'busy'; }
+  const s = document.getElementById('recStato'); if (s) s.textContent = testo;
+  const t = document.getElementById('recTimer'); if (t) t.textContent = timer;
+}
+
+window.toggleRegistrazione = async function() {
+  if (_rec) { fermaRegistrazione(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showToast('❌ Questo browser non può registrare audio'); return; }
+  const piantaId = mediaPiantaId;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}});
+  } catch(e) {
+    showToast('🎙️ Microfono non autorizzato: consentilo nelle impostazioni del browser');
+    return;
+  }
+  const mime = scegliMimeAudio();
+  let mr;
+  try { mr = new MediaRecorder(stream, mime ? {mimeType: mime, audioBitsPerSecond: 32000} : {audioBitsPerSecond: 32000}); }
+  catch(e) { mr = new MediaRecorder(stream); }
+  const r = {mr, stream, piantaId, chunks: [], bytes: 0, inizio: Date.now(), tick: null, motivo: ''};
+  _rec = r;
+  mr.ondataavailable = e => {
+    if (!e.data || !e.data.size) return;
+    r.chunks.push(e.data); r.bytes += e.data.size;
+    if (r.bytes >= NV_MAX_BYTES && mr.state === 'recording') { r.motivo = 'limite'; mr.stop(); }
+  };
+  mr.onstop = async () => {
+    clearInterval(r.tick);
+    r.stream.getTracks().forEach(t => t.stop());
+    _rec = null;
+    const durata = Math.round((Date.now() - r.inizio) / 1000);
+    const blob = new Blob(r.chunks, {type: mr.mimeType || mime || 'audio/webm'});
+    if (blob.size < 1500 || durata < 1) { aggiornaUIRegistrazione('off', 'Tocca per registrare', 'max 2 minuti'); showToast('Registrazione troppo breve'); return; }
+    if (r.motivo) showToast('⏱️ Raggiunta la durata massima: nota salvata');
+    await salvaNotaVocale(r.piantaId, blob, durata);
+  };
+  mr.start(1000);
+  aggiornaUIRegistrazione('on', 'Sto registrando… tocca per fermare', '0:00 / ' + fmtDurata(NV_MAX_SEC));
+  r.tick = setInterval(() => {
+    const sec = (Date.now() - r.inizio) / 1000;
+    const aperta = document.getElementById('modalGalleriaPianta').style.display === 'flex';
+    if ((sec >= NV_MAX_SEC || !aperta) && mr.state === 'recording') { if (sec >= NV_MAX_SEC) r.motivo = 'tempo'; mr.stop(); return; }
+    const t = document.getElementById('recTimer'); if (t) t.textContent = fmtDurata(sec) + ' / ' + fmtDurata(NV_MAX_SEC);
+  }, 250);
+};
+
+function fermaRegistrazione() {
+  if (_rec && _rec.mr.state === 'recording') _rec.mr.stop();
+}
+
+const blobADataUrl = blob => new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ko(new Error('lettura audio non riuscita')); fr.readAsDataURL(blob); });
+
+async function salvaNotaVocale(piantaId, blob, durata) {
+  aggiornaUIRegistrazione('busy', 'Salvo la nota…', '');
+  try {
+    const audio = await blobADataUrl(blob);
+    if (audio.length > 990000) throw new Error('nota troppo lunga, registra un messaggio più breve');
+    const ref = doc(collection(db,'piante_audio'));
+    const chiave = getGroqKey();
+    const meta = {pianta_id: piantaId, data: new Date().toISOString(), autore: currentUser, durata, mime: blob.type, dimensione: blob.size,
+                  trascrizione: '', stato_trascrizione: chiave ? 'in_corso' : 'nessuna_chiave'};
+    await setDoc(doc(db,'piante_audio_dati', ref.id), {pianta_id: piantaId, audio});   // prima il file, poi la scheda
+    await setDoc(ref, meta);
+    _nvCache[ref.id] = audio;
+    if (!pianteAudio.some(x => x.id === ref.id)) pianteAudio.unshift({id: ref.id, ...meta});
+    renderAudioPiantaLista(); renderPiante();
+    addLog('add','🎙️','Aggiunta nota vocale alla pianta', currentUser);
+    showToast('✅ Nota vocale salvata');
+    if (chiave) trascriviNotaVocale(ref.id, blob);
+  } catch(e) {
+    showToast('❌ Nota non salvata: ' + e.message);
+  }
+  aggiornaUIRegistrazione('off', 'Tocca per registrare', 'max 2 minuti');
+}
+
+// ── NOTE VOCALI: trascrizione con Groq (Whisper, gratuito) ──
+async function trascriviNotaVocale(id, blob) {
+  const key = getGroqKey();
+  if (!key) return;
+  const ext = /mp4|aac/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+  let testo = null, errore = '';
+  for (const modello of ['whisper-large-v3-turbo', 'whisper-large-v3']) {
+    try {
+      const fd = new FormData();
+      fd.append('file', blob, 'nota.' + ext);
+      fd.append('model', modello);
+      fd.append('language', 'it');
+      fd.append('response_format', 'json');
+      fd.append('temperature', '0');
+      const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {method: 'POST', headers: {Authorization: 'Bearer ' + key}, body: fd});
+      const j = await res.json().catch(() => ({}));
+      if (res.ok) { testo = (j.text || '').trim(); break; }
+      errore = j.error?.message || ('errore ' + res.status);
+    } catch(e) { errore = e.message; }
+  }
+  const upd = testo !== null ? {trascrizione: testo || '(nessuna parola riconosciuta)', stato_trascrizione: 'ok'} : {stato_trascrizione: 'errore'};
+  try { await updateDoc(doc(db,'piante_audio',id), upd); } catch(e) {}
+  const a = pianteAudio.find(x => x.id === id); if (a) Object.assign(a, upd);
+  renderAudioPiantaLista();
+  if (testo === null) console.warn('Trascrizione non riuscita:', errore);
+}
+
+window.ritrascriviNotaVocale = async function(id) {
+  if (!getGroqKey()) { showToast('Per la trascrizione serve la chiave Groq in Impostazioni → AI'); return; }
+  const a = pianteAudio.find(x => x.id === id); if (!a) return;
+  a.stato_trascrizione = 'in_corso'; renderAudioPiantaLista();
+  try {
+    const audio = await caricaAudioNota(id);
+    const blob = await (await fetch(audio)).blob();
+    await trascriviNotaVocale(id, blob);
+  } catch(e) { a.stato_trascrizione = 'errore'; renderAudioPiantaLista(); showToast('❌ ' + e.message); }
+};
+
+// ── NOTE VOCALI: elenco, ascolto, eliminazione ──
+async function caricaAudioNota(id) {
+  if (_nvCache[id]) return _nvCache[id];
+  const snap = await getDoc(doc(db,'piante_audio_dati', id));
+  if (!snap.exists()) throw new Error('file audio non trovato');
+  _nvCache[id] = snap.data().audio;
+  return _nvCache[id];
+}
+
+function renderAudioPiantaLista() {
+  aggiornaContatoriMedia();
+  const el = document.getElementById('audioPiantaLista');
+  if (!el || !mediaPiantaId) return;
+  const lista = pianteAudio.filter(a => a.pianta_id === mediaPiantaId).sort((a,b) => new Date(b.data) - new Date(a.data));
+  if (!lista.length) { el.innerHTML = '<div class="empty-state" style="padding:1.25rem"><i class="ti ti-microphone"></i><p>Nessuna nota vocale. Registra un appunto a voce: verrà anche trascritto in testo.</p></div>'; return; }
+  el.innerHTML = lista.map(a => {
+    const quando = new Date(a.data).toLocaleString('it-IT', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    let testo;
+    if (a.stato_trascrizione === 'ok') testo = `<div class="nv-testo">${escH(a.trascrizione)}</div>`;
+    else if (a.stato_trascrizione === 'in_corso') testo = '<div class="nv-testo muted"><i class="ti ti-loader-2 spin"></i> Trascrizione in corso…</div>';
+    else if (a.stato_trascrizione === 'errore') testo = `<div class="nv-testo muted">Trascrizione non riuscita · <button class="link-btn" onclick="ritrascriviNotaVocale('${a.id}')">riprova</button></div>`;
+    else testo = `<div class="nv-testo muted">Senza trascrizione · <button class="link-btn" onclick="ritrascriviNotaVocale('${a.id}')">trascrivi</button></div>`;
+    return `<div class="nv-item">
+      <button class="nv-play" id="nvPlay_${a.id}" onclick="ascoltaNotaVocale('${a.id}')" aria-label="Ascolta"><i class="ti ti-player-play-filled"></i></button>
+      <div class="nv-body">
+        <div class="nv-meta">${quando} · ${escH(a.autore || '')} · ${fmtDurata(a.durata || 0)}</div>
+        <audio id="nvAudio_${a.id}" controls preload="none" style="display:none"></audio>
+        ${testo}
+      </div>
+      ${puoEliminareMedia(a.autore) ? `<button class="icon-btn icon-btn-sm" onclick="eliminaNotaVocale('${a.id}')" aria-label="Elimina nota"><i class="ti ti-trash"></i></button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+window.ascoltaNotaVocale = async function(id) {
+  const btn = document.getElementById('nvPlay_' + id), au = document.getElementById('nvAudio_' + id);
+  if (!au) return;
+  if (btn) btn.innerHTML = '<i class="ti ti-loader-2 spin"></i>';
+  try {
+    au.src = await caricaAudioNota(id);
+    au.style.display = 'block';
+    if (btn) btn.style.display = 'none';
+    await au.play().catch(() => {});
+  } catch(e) {
+    if (btn) btn.innerHTML = '<i class="ti ti-player-play-filled"></i>';
+    showToast('❌ Impossibile ascoltare: ' + e.message);
+  }
+};
+
+window.eliminaNotaVocale = async function(id) {
+  const a = pianteAudio.find(x => x.id === id); if (!a) return;
+  if (!puoEliminareMedia(a.autore)) return;
+  if (!confirm('Eliminare questa nota vocale?')) return;
+  try {
+    await deleteDoc(doc(db,'piante_audio',id));
+    await deleteDoc(doc(db,'piante_audio_dati',id));
+  } catch(e) { showToast('❌ ' + e.message); return; }
+  pianteAudio = pianteAudio.filter(x => x.id !== id);
+  delete _nvCache[id];
+  renderAudioPiantaLista(); renderPiante();
+  addLog('delete','🗑️','Eliminata nota vocale pianta', currentUser);
+  showToast('Nota vocale eliminata');
+};
 
 window.openCantiereLightbox = function(id) {
   const f = cantiereFoto.find(x => x.id === id); if (!f) return;
@@ -6329,6 +6594,28 @@ window.doSearch = function(q) {
         type:'🌱 Pianta', title: p.nome,
         sub: [p.tipo, p.posizione].filter(Boolean).join(' · '),
         action: () => { switchTab('Piante'); setTimeout(() => openEditPianta(p.id), 300); }
+      });
+    }
+  });
+
+  // Cerca nelle note vocali (trascrizioni) e nelle didascalie delle foto
+  pianteAudio.forEach(a => {
+    if ((a.trascrizione||'').toLowerCase().includes(ql)) {
+      const p = piante.find(x => x.id === a.pianta_id);
+      results.push({
+        type:'🎙️ Nota vocale', title: p ? p.nome : 'Pianta',
+        sub: (a.data ? new Date(a.data).toLocaleDateString('it-IT') + ' · ' : '') + String(a.trascrizione).substring(0,60),
+        action: () => { switchTab('Piante'); setTimeout(() => apriMediaPianta(a.pianta_id, 'audio'), 300); }
+      });
+    }
+  });
+  pianteFoto.forEach(f => {
+    if ((f.didascalia||'').toLowerCase().includes(ql)) {
+      const p = piante.find(x => x.id === f.pianta_id);
+      results.push({
+        type:'📷 Foto', title: p ? p.nome : 'Pianta',
+        sub: (f.data ? new Date(f.data).toLocaleDateString('it-IT') + ' · ' : '') + f.didascalia,
+        action: () => { switchTab('Piante'); setTimeout(() => apriMediaPianta(f.pianta_id, 'foto'), 300); }
       });
     }
   });
@@ -7266,7 +7553,7 @@ async function costruisciBackupObject() {
     versione: window.APP_VERSION,
     dataEsportazione: new Date().toISOString(),
     esportatoDa: currentUser,
-    dati: { piante, attivita, spese, bacheca: note, rubrica, cantiereFasi, cantiereFoto, cantiereDocumenti, cantiereChecklist, cantiereDiario, cantiereNC, cantiereMateriali, cantiereAvanzamenti, pianteFoto, pianteInterventi, mappa: mappaData, log: logData },
+    dati: { piante, attivita, spese, bacheca: note, rubrica, cantiereFasi, cantiereFoto, cantiereDocumenti, cantiereChecklist, cantiereDiario, cantiereNC, cantiereMateriali, cantiereAvanzamenti, pianteFoto, pianteInterventi, pianteAudio, mappa: mappaData, log: logData },
     conteggi: { piante: piante.length, attivita: attivita.length, spese: spese.length, note: note.length, contatti: rubrica.length, fasiCantiere: cantiereFasi.length, fotoCantiere: cantiereFoto.length }
   };
 }
@@ -8351,6 +8638,12 @@ window.testWhatsApp = async function() {
 })();
 
 const APP_CHANGELOG = [
+  {v:'6.7', data:'2026-11-28', titolo:'Foto e note vocali delle piante', novita:[
+    '📷 Pulsante foto direttamente sulla scheda di ogni pianta: "Scatta" oppure "Dalla galleria" (anche più foto insieme), con didascalia facoltativa',
+    '🎙️ Note vocali per ogni pianta: registra fino a 2 minuti e riascolta quando vuoi',
+    '📝 Ogni nota vocale viene trascritta in testo in automatico e si trova anche con la Ricerca',
+    '👥 Foto e note vocali le possono aggiungere tutti gli utenti; ognuno può eliminare le proprie',
+  ]},
   {v:'6.6', data:'2026-11-28', titolo:'Nuova grafica', novita:[
     '🎨 Nuovo stile: verde bosco con accento salvia, menu e barre scure, schede più pulite',
     '🔤 Carattere di sistema del telefono: più leggibile e l\'app si apre più in fretta',
@@ -9032,7 +9325,7 @@ function applyRoleUI() {
 }
 
 // ── LOAD DATA ──────────────────────────────────────────
-let _unsubPiante = null, _unsubAttivita = null, _unsubSpese = null, _unsubBacheca = null, _unsubConfig = null, _unsubRubrica = null, _unsubCantiereFasi = null, _unsubCantiereFoto = null, _unsubCantiereDocumenti = null, _unsubCantiereChecklist = null, _unsubCantiereDiario = null, _unsubCantiereNC = null, _unsubCantiereMateriali = null, _unsubPianteFoto = null, _unsubPianteInterventi = null;
+let _unsubPiante = null, _unsubAttivita = null, _unsubSpese = null, _unsubBacheca = null, _unsubConfig = null, _unsubRubrica = null, _unsubCantiereFasi = null, _unsubCantiereFoto = null, _unsubCantiereDocumenti = null, _unsubCantiereChecklist = null, _unsubCantiereDiario = null, _unsubCantiereNC = null, _unsubCantiereMateriali = null, _unsubPianteFoto = null, _unsubPianteInterventi = null, _unsubPianteAudio = null;
 
 function skeletonRows(n) {
   return Array.from({length:n}, () => '<div class="skeleton-block skeleton-row"></div>').join('');
@@ -9224,6 +9517,14 @@ async function loadAll() {
     if (document.getElementById('modalGalleriaPianta').style.display === 'flex') renderGalleriaPiantaGrid();
   }, err => console.error('Piante foto listener:', err));
 
+  // Listener real-time note vocali piante (solo dati leggeri: il file audio si scarica quando lo ascolti)
+  _unsubPianteAudio = onSnapshot(query(collection(db,'piante_audio'), orderBy('data','desc')), snap => {
+    pianteAudio = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    const panelPiante = document.getElementById('panelPiante');
+    if (panelPiante?.classList.contains('active')) renderPiante();
+    if (document.getElementById('modalGalleriaPianta').style.display === 'flex') renderAudioPiantaLista();
+  }, err => console.error('Piante audio listener:', err));
+
   // Listener real-time registro interventi per pianta
   _unsubPianteInterventi = onSnapshot(query(collection(db,'piante_interventi'), orderBy('data','desc')), snap => {
     pianteInterventi = snap.docs.map(d => ({id:d.id, ...d.data()}));
@@ -9412,7 +9713,9 @@ function renderPiante() {
   const cards = lista.map(({p, c}) => {
     const emoji = emojiTipo[p.tipo] || '🪴';
     const [c1, c2] = PIANTA_COVER[p.tipo] || PIANTA_COVER.Altro;
-    const fotoMia = pianteFoto.filter(f => f.pianta_id === p.id).sort((a,b) => new Date(b.data) - new Date(a.data))[0];
+    const fotoMie = pianteFoto.filter(f => f.pianta_id === p.id).sort((a,b) => new Date(b.data) - new Date(a.data));
+    const fotoMia = fotoMie[0];
+    const nAudio = pianteAudio.filter(a => a.pianta_id === p.id).length;
     const wiki = fotoWikiDi(p);
     const img = fotoMia ? fotoMia.foto : (wiki && wiki.url) || '';
     const ringCol = c.score === null ? 'var(--border)' : c.score >= 80 ? '#16a34a' : c.score >= 50 ? '#f59e0b' : '#dc2626';
@@ -9425,6 +9728,7 @@ function renderPiante() {
         <div class="pc2-shade"></div>
         <button class="pc2-btn l" onclick="event.stopPropagation();apriInterventiPianta('${p.id}')" title="Registro interventi" aria-label="Registro interventi"><i class="ti ti-list-details"></i></button>
         <button class="pc2-btn r" onclick="event.stopPropagation();generaQRPianta('${p.id}')" title="QR Code" aria-label="QR Code"><i class="ti ti-qrcode"></i></button>
+        <button class="pc2-media" onclick="event.stopPropagation();apriMediaPianta('${p.id}','foto')" title="Foto e note vocali" aria-label="Foto e note vocali"><i class="ti ti-camera"></i>${fotoMie.length ? '<b>' + fotoMie.length + '</b>' : ''}<i class="ti ti-microphone"></i>${nAudio ? '<b>' + nAudio + '</b>' : ''}</button>
         ${!fotoMia && wiki && wiki.url ? `<span class="pc2-src" title="${escH((wiki.autore||'') + ' · ' + (wiki.licenza||'') + ' · ' + (wiki.fonte||''))}">${escH(wiki.fonte === 'Wikipedia' ? 'Wikipedia' : 'Wikimedia')}</span>` : ''}
         <div class="pc2-ring" style="--v:${c.score ?? 0};--c:${ringCol}" title="${c.score === null ? 'Nessuna cura programmata' : 'Stato di cura: ' + c.score + '/100'}"><span>${c.score ?? '—'}</span></div>
       </div>
