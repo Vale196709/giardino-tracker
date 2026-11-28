@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="6.7" data-date="2026-11-28">
+<meta name="app-version" content="6.8" data-date="2026-11-28">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Giardino di Quintilina</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
@@ -1338,6 +1338,11 @@ body.dark .rec-btn:not(.on){background:#2f6a48}
 .nv-testo{font-size:14px;line-height:1.45;margin-top:3px;white-space:pre-wrap;word-break:break-word}
 .nv-testo .link-btn{font-size:13px}
 .spin{display:inline-block;animation:spin 1s linear infinite}
+/* ── Collega dispositivo ── */
+.auth-intro{display:flex;gap:12px;align-items:flex-start;background:var(--salvia-soft);color:var(--text);border-radius:var(--rad);padding:12px 14px;margin-bottom:1rem;font-size:14px;line-height:1.45}
+.auth-intro i{font-size:26px;color:var(--salvia-ink);flex-shrink:0;margin-top:2px}
+.auth-err{color:#c0392b;font-size:13px;min-height:1.2em;margin:-.3rem 0 .6rem}
+body.dark .auth-err{color:#ff8a80}
 /* ── Testi verdi scritti nel codice: usano il verde del tema ── */
 [style*="color:var(--g7)"],[style*="color:var(--g8)"],[style*="color:#16a34a"],[style*="color:#155a2e"],[style*="color:#1a7a3e"]{color:var(--gtxt)!important}
 [style*="background:var(--g7)"],[style*="background:#1a7a3e"],[style*="background:#155a2e"]{background:var(--bosco)!important}
@@ -1366,6 +1371,21 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
 
     <!-- LOGIN -->
     <div id="setupLogin" class="setup-panel active">
+      <div id="authBox" style="display:none">
+        <div class="auth-intro"><i class="ti ti-shield-lock"></i><div><strong>Collega questo dispositivo</strong><br>Serve una volta sola: poi l'app se lo ricorda e si entra con il PIN come sempre.</div></div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="authEmail" autocomplete="username" inputmode="email" placeholder="nome@gmail.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="authPassword" autocomplete="current-password" placeholder="••••••">
+        </div>
+        <div id="authErr" class="auth-err"></div>
+        <button class="btn btn-primary" id="authBtn" onclick="window.collegaDispositivo && collegaDispositivo()">Collega</button>
+        <div style="text-align:center;margin-top:.8rem"><button class="link-btn" style="font-size:13px" onclick="window.passwordDimenticata && passwordDimenticata()">Password dimenticata?</button></div>
+      </div>
+      <div id="pinBox">
       <div class="form-group">
         <label class="form-label">Chi sei?</label>
         <select class="form-control" id="loginUtente"><option value="">— seleziona —</option></select>
@@ -1378,6 +1398,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
         <input type="password" class="form-control" id="loginPin" maxlength="6" placeholder="••••" inputmode="numeric">
       </div>
       <button class="btn btn-primary" id="loginBtn" onclick="(window.doLogin||function(){document.getElementById('loginBtn').setAttribute('data-pending','1')})()">Accedi</button>
+      </div>
       <div style="text-align:center;margin-top:1rem"><button class="link-btn" style="font-size:12px;color:var(--muted)" onclick="var t=document.getElementById('setupTabs');t.style.display=t.style.display==='none'?'flex':'none'">⚙ Configurazione iniziale</button></div>
 
     </div>
@@ -2173,6 +2194,12 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
             <div class="settings-role" id="setUserRole">—</div>
           </div>
           <button class="btn btn-sm btn-secondary" onclick="doLogout()"><i class="ti ti-logout"></i> Esci</button>
+        </div>
+        <div class="card settings-row-card">
+          <div class="settings-row">
+            <div style="min-width:0"><div class="settings-row-title">Dispositivo collegato</div><div class="settings-row-sub" id="setAuthEmail" style="overflow-wrap:anywhere">—</div></div>
+            <button class="btn btn-sm btn-secondary" onclick="scollegaDispositivo()" style="width:auto;flex-shrink:0"><i class="ti ti-plug-connected-x"></i> Scollega</button>
+          </div>
         </div>
         <div class="card settings-row-card">
           <div class="settings-row">
@@ -3010,6 +3037,7 @@ var qrcode=function(){function r(t,e){if(void 0===t.length)throw new Error(t.len
 <!-- Firebase SDK -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, setDoc,
   onSnapshot, enableIndexedDbPersistence, getDoc
@@ -3066,6 +3094,7 @@ const chartColors = {
 };
 
 // ── FIREBASE INIT ──────────────────────────────────────
+let fbAuth = null;
 const _FB_CFG = {
   apiKey: 'AIzaSyClUZhdem-alQ3TbkklmJ7SLSGeNbQkX2c',
   projectId: 'quintilina-eacbf',
@@ -3080,9 +3109,11 @@ function initFirebase() {
     if (!fbApp) {
       // Usa config localStorage se presente, altrimenti quella embedded
       const stored = localStorage.getItem('fbConfig');
-      const cfg = stored ? JSON.parse(stored) : _FB_CFG;
+      let cfg = stored ? JSON.parse(stored) : _FB_CFG;
+      if (cfg.projectId === _FB_CFG.projectId) cfg = {..._FB_CFG, ...cfg};   // serve authDomain per l'accesso
       fbApp = initializeApp(cfg, 'giardino');
       db = getFirestore(fbApp);
+      fbAuth = getAuth(fbApp);
       // Persistenza offline: i dati letti restano disponibili senza connessione
       // e le scritture fatte offline vengono messe in coda e sincronizzate al ritorno online
       enableIndexedDbPersistence(db).catch(err => {
@@ -3433,12 +3464,72 @@ window.deleteUtente = async function(id) {
   showToast('Utente eliminato');
 };
 
+// ── ACCESSO DISPOSITIVO (Firebase Authentication) ─────
+// Il database risponde solo agli account autorizzati: ogni telefono si collega una volta con email e password,
+// poi Firebase ricorda l'accesso e si entra con nome + PIN come prima.
+function attendiAuth() {
+  return new Promise(res => {
+    if (!fbAuth) return res(null);
+    const stop = onAuthStateChanged(fbAuth, u => { stop(); res(u); });
+  });
+}
+function mostraAuthBox(mostra) {
+  document.getElementById('authBox').style.display = mostra ? 'block' : 'none';
+  document.getElementById('pinBox').style.display = mostra ? 'none' : 'block';
+  const e = document.getElementById('setAuthEmail');
+  if (e) e.textContent = fbAuth?.currentUser?.email || '—';
+  if (mostra) setTimeout(() => document.getElementById('authEmail')?.focus(), 300);
+}
+const erroreAuth = e => ({
+  'auth/invalid-credential': 'Email o password non corrette', 'auth/wrong-password': 'Email o password non corrette',
+  'auth/user-not-found': 'Email o password non corrette', 'auth/invalid-email': 'Email non valida',
+  'auth/too-many-requests': 'Troppi tentativi: riprova tra qualche minuto', 'auth/network-request-failed': 'Nessuna connessione: serve internet per collegare il dispositivo',
+  'auth/user-disabled': 'Account disattivato', 'auth/operation-not-allowed': 'Accesso con email non attivo nella console Firebase'
+})[e.code] || ('Errore: ' + (e.message || e.code));
+
+window.collegaDispositivo = async function() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pw = document.getElementById('authPassword').value;
+  const err = document.getElementById('authErr'), btn = document.getElementById('authBtn');
+  err.textContent = '';
+  if (!email || !pw) { err.textContent = 'Inserisci email e password'; return; }
+  if (!fbAuth && !initFirebase()) { err.textContent = 'Firebase non raggiungibile'; return; }
+  btn.disabled = true; btn.textContent = 'Collego…';
+  try {
+    await signInWithEmailAndPassword(fbAuth, email, pw);
+    document.getElementById('authPassword').value = '';
+    mostraAuthBox(false);
+    await loadUtenti();
+    showToast('✅ Dispositivo collegato');
+  } catch(e) {
+    err.textContent = erroreAuth(e);
+  }
+  btn.disabled = false; btn.textContent = 'Collega';
+};
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'authPassword') window.collegaDispositivo(); });
+
+window.passwordDimenticata = async function() {
+  const email = document.getElementById('authEmail').value.trim();
+  const err = document.getElementById('authErr');
+  if (!email) { err.textContent = 'Scrivi prima la tua email, poi tocca di nuovo "Password dimenticata?"'; return; }
+  try { await sendPasswordResetEmail(fbAuth, email); err.textContent = ''; showToast('📧 Ti ho mandato una mail per reimpostare la password'); }
+  catch(e) { err.textContent = erroreAuth(e); }
+};
+
+window.scollegaDispositivo = async function() {
+  if (!confirm('Scollegare questo dispositivo? Per rientrare serviranno di nuovo email e password.')) return;
+  doLogout();
+  try { await signOut(fbAuth); } catch(e) {}
+  mostraAuthBox(true);
+};
+
 // ── LOGIN / LOGOUT ─────────────────────────────────────
 window.doLogin = function() {
   const nome = document.getElementById('loginUtente').value;
   const pin  = document.getElementById('loginPin').value;
   if (!nome) { showToast('Seleziona il tuo nome'); return; }
   if (!db) { showToast('Configura Firebase prima'); switchSetupTab('firebase'); return; }
+  if (fbAuth && !fbAuth.currentUser) { mostraAuthBox(true); return; }
   if (utenti.length > 0) {
     const u = utenti.find(x => x.nome===nome && String(x.pin)===String(pin));
     if (!u) { showToast('PIN non corretto ❌'); return; }
@@ -3448,6 +3539,7 @@ window.doLogin = function() {
   currentRole = uObj ? (uObj.ruolo || 'admin') : 'admin';
   caricaWaConfigUtente();
   document.getElementById('headerUser').textContent = nome;
+  const _ae = document.getElementById('setAuthEmail'); if (_ae) _ae.textContent = fbAuth?.currentUser?.email || '—';
   const drawerUserEl = document.getElementById('drawerUser');
   const drawerRoleEl = document.getElementById('drawerRole');
   if (drawerUserEl) drawerUserEl.textContent = nome;
@@ -8638,6 +8730,11 @@ window.testWhatsApp = async function() {
 })();
 
 const APP_CHANGELOG = [
+  {v:'6.8', data:'2026-11-28', titolo:'Dati protetti', novita:[
+    '🔐 Ogni telefono si collega una volta con email e password: da ora il database risponde solo a Valentino e Antonella',
+    '🔢 Dopo il collegamento si entra con nome e PIN come sempre',
+    '⚙️ In Impostazioni vedi con quale account è collegato il dispositivo e puoi scollegarlo',
+  ]},
   {v:'6.7', data:'2026-11-28', titolo:'Foto e note vocali delle piante', novita:[
     '📷 Pulsante foto direttamente sulla scheda di ogni pianta: "Scatta" oppure "Dalla galleria" (anche più foto insieme), con didascalia facoltativa',
     '🎙️ Note vocali per ogni pianta: registra fino a 2 minuti e riascolta quando vuoi',
@@ -11386,7 +11483,9 @@ Rispondi in italiano con consigli pratici e concreti. Usa emoji per rendere il t
       ok = initFirebase();
     }
     if (ok) {
-      await loadUtenti();
+      const u = await attendiAuth();
+      if (u) { mostraAuthBox(false); await loadUtenti(); }
+      else mostraAuthBox(true);
     }
     window.dispatchEvent(new Event('moduleReady'));
   }
